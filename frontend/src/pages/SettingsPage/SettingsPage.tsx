@@ -1,11 +1,10 @@
+import { Add, Cross, Delete, Edit, Pause, Play } from '@kaspersky/hexa-ui-icons/16';
 import { Tabs } from '@kaspersky/hexa-ui/tabs';
-import { PageHeading, EmptyState } from '../../components/Kuif/Workspace';
+import { PageHeading, EmptyState, LoadNotice, type LoadStatus } from '../../components/Kuif/Workspace';
 import { Modal } from '../../components/Kuif/Modal';
-import { Select } from '@kaspersky/hexa-ui/select';
 import { Button } from '../../components/Kuif/Button';
 import { Checkbox } from '@kaspersky/hexa-ui/checkbox';
-import { TextInput, Textarea } from '../../components/Kuif/Inputs';
-import './SettingsPage.css'
+import { Select, TextInput, Textarea } from '../../components/Kuif/Inputs';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 // TODO: commented as unimplemented, work on this later
@@ -128,18 +127,20 @@ function FavoriteStorageBlock() {
                 </div>
             )}
             {FAVORITE_LIMIT_ROWS.map(row => (
-                <div key={row.key} className="setting-row" style={{ marginTop: '8px', flexDirection: 'column', alignItems: 'stretch' }}>
-                    <label style={{ fontSize: '12px', color: 'var(--re-text-secondary)' }}>{row.label}</label>
-                    <div style={{ display: 'flex', gap: '6px', marginTop: '4px' }}>
+                <div key={row.key} className="storage-field">
+                    <label htmlFor={row.key}>{row.label}</label>
+                    <div className="storage-controls">
                         <TextInput
                             type="text"
                             inputMode="decimal"
+                            id={row.key}
                             value={values[row.key] ?? ''}
                             onChange={(e) => setValues(v => ({ ...v, [row.key]: e }))}
                             placeholder="0"
                             style={{ flex: 1 }}
                         />
                         <Select
+                            aria-label={`Единица измерения: ${row.label}`}
                             value={units[row.key] ?? 'B'}
                             onChange={(e) => setUnits(u => ({ ...u, [row.key]: e as ByteUnit }))}
 
@@ -152,11 +153,11 @@ function FavoriteStorageBlock() {
                             Сохранить
                         </Button>
                     </div>
-                    <p style={{ color: 'var(--re-text-muted)', fontSize: '11px', margin: '4px 0 0' }}>{row.hint}</p>
+                    <p className="field-hint">{row.hint}</p>
                 </div>
             ))}
-            {error && <p style={{ color: '#e0606a', fontSize: '12px', margin: '8px 0 0' }}>{error}</p>}
-            {notice && !error && <p style={{ color: '#87d37c', fontSize: '12px', margin: '8px 0 0' }}>{notice}</p>}
+            {error && <p role="alert" className="form-error">{error}</p>}
+            {notice && !error && <p role="status" className="form-notice">{notice}</p>}
         </div>
     );
 }
@@ -219,7 +220,7 @@ function VersionsBlock() {
                 </>
             )}
             {drifted && (
-                <div className="version-drift">⚠ Версии разошлись — переразвёртка</div>
+                <div className="version-drift">Версии разошлись — переразвёртка</div>
             )}
         </div>
     );
@@ -395,6 +396,8 @@ export function SettingsPage() {
     const [protoFilename, setProtoFilename] = useState('');
     const [protoContent, setProtoContent] = useState('');
 
+    const [serviceStatus, setServiceStatus] = useState<LoadStatus>('pending');
+    const [filterStatus, setFilterStatus] = useState<LoadStatus>('pending');
     const API_URL = '/api';
 
     const fetchSettings = async () => {
@@ -459,8 +462,10 @@ export function SettingsPage() {
             if (response.ok) {
                 const data = await response.json();
                 setServices(Object.values(data));
-            }
+                setServiceStatus('success');
+            } else setServiceStatus('error');
         } catch (error) {
+            setServiceStatus('error');
             console.error('Error fetching services:', error);
         }
     };
@@ -729,7 +734,8 @@ export function SettingsPage() {
             if (response.ok) {
                 const data = await response.json();
                 setFilters(Object.values(data));
-            }
+                setFilterStatus('success');
+            } else setFilterStatus('error');
             const [blocksResp, eventsResp] = await Promise.all([
                 fetch(`${API_URL}/blocks?limit=50`),
                 fetch(`${API_URL}/filter-events?limit=20`),
@@ -737,6 +743,7 @@ export function SettingsPage() {
             if (blocksResp.ok) setActiveBlocks(await blocksResp.json());
             if (eventsResp.ok) setFilterEvents(await eventsResp.json());
         } catch (error) {
+            setFilterStatus('error');
             console.error('Error fetching filters:', error);
         }
     };
@@ -904,19 +911,20 @@ export function SettingsPage() {
     //     : null;
 
     return (
-        <div className="SettingsPage"><PageHeading title="Settings" description="Define what to capture, how to detect threats, and how long to retain traffic." />
+        <div className="SettingsPage"><PageHeading title="Настройки" description="Сервисы, правила обнаружения и хранение трафика." />
             <Tabs className="settings-tabs" defaultActiveKey={window.location.hash === "#filters" ? "filters" : "services"} noMargin>
                 {/* Services Column */}
                 <Tabs.TabPane key="services" tab="Сервисы"><div className="settings-column">
                     <div className="column-header">
                         <div><h2>Сервисы</h2><p className="panel-description">Назначьте порты и протоколы, которые должны собирать агенты.</p></div>
                         <div className="header-actions">
-                            <Button mode="primary" className="add-btn" onClick={() => openServiceModal()}>+ По порту</Button>
-                            <Button mode="secondary" onClick={openContainerModal}>+ По контейнеру</Button>
+                            <Button mode="primary" className="add-btn" iconBefore={<Add />} onClick={() => openServiceModal()}>По порту</Button>
+                            <Button mode="secondary" iconBefore={<Add />} onClick={openContainerModal}>По контейнеру</Button>
                         </div>
                     </div>
                     <div className="items-list">
-                        {services.length === 0 && <EmptyState title="Добавьте первый сервис" description="Укажите порт вручную или выберите контейнер. Затем назначьте сервис агентам для сбора трафика." />}
+                        <LoadNotice status={serviceStatus}>{serviceStatus === 'error' ? 'Не удалось загрузить сервисы.' : 'Загрузка…'}</LoadNotice>
+                        {serviceStatus === 'success' && services.length === 0 && <EmptyState title="Добавьте первый сервис" description="Укажите порт вручную или выберите контейнер. Затем назначьте сервис агентам для сбора трафика." />}
                         {services.map((service) => (
                             <div key={service.id} className="settings-card">
                                 <div className="card-content">
@@ -946,11 +954,11 @@ export function SettingsPage() {
                                     </div>
                                 </div>
                                 <div className="card-actions">
-                                    <Button mode="secondary" onClick={() => openServiceModal(service)}>✎ Изменить</Button>
+                                    <Button mode="secondary" iconBefore={<Edit />} onClick={() => openServiceModal(service)}>Изменить</Button>
                                     {service.http_parse && (
                                         <Button mode="secondary" onClick={() => setUaService(service)}>UA</Button>
                                     )}
-                                    <Button mode="dangerOutlined" onClick={() => deleteService(service.id!)}>✕ Удалить</Button>
+                                    <Button mode="dangerOutlined" iconBefore={<Delete />} onClick={() => deleteService(service.id!)}>Удалить</Button>
                                 </div>
                             </div>
                         ))}
@@ -961,12 +969,13 @@ export function SettingsPage() {
                 <Tabs.TabPane key="filters" tab="Фильтры"><div className="settings-column">
                     <div className="column-header">
                         <div><h2>Фильтры</h2><p className="panel-description">Помечайте интересующий трафик и задавайте правила блокировки.</p></div>
-                        <Button mode="primary" className="add-btn" onClick={() => openFilterModal()}>+ Добавить</Button>
+                        <Button mode="primary" className="add-btn" iconBefore={<Add />} onClick={() => openFilterModal()}>Добавить</Button>
                     </div>
                     <div className="items-list">
-                        {filters.length === 0 && <EmptyState title="Правила обнаружения не настроены" description="Добавьте фильтр по содержимому, IP-адресу или выражению, чтобы выделять нужные потоки." />}
+                        <LoadNotice status={filterStatus}>{filterStatus === 'error' ? 'Не удалось загрузить фильтры.' : 'Загрузка…'}</LoadNotice>
+                        {filterStatus === 'success' && filters.length === 0 && <EmptyState title="Правила обнаружения не настроены" description="Добавьте фильтр по содержимому, IP-адресу или выражению, чтобы выделять нужные потоки." />}
                         {filters.map((filter) => (
-                            <div key={filter.id} className="settings-card" style={{ opacity: filter.enabled ? 1 : 0.55 }}>
+                            <div key={filter.id} className="settings-card">
                                 <div className="card-content">
                                     <div className="filter-header">
                                         <h4>{filter.name}</h4>
@@ -1016,11 +1025,11 @@ export function SettingsPage() {
                                     </div>
                                 </div>
                                 <div className="card-actions">
-                                    <Button mode="secondary" onClick={() => toggleFilterEnabled(filter)}>
-                                        {filter.enabled ? '⏸ Выключить' : '▶ Включить'}
+                                    <Button mode="secondary" iconBefore={filter.enabled ? <Pause /> : <Play />} onClick={() => toggleFilterEnabled(filter)}>
+                                        {filter.enabled ? 'Выключить' : 'Включить'}
                                     </Button>
-                                    <Button mode="secondary" onClick={() => openFilterModal(filter)}>✎ Изменить</Button>
-                                    <Button mode="dangerOutlined" onClick={() => deleteFilter(filter.id!)}>✕ Удалить</Button>
+                                    <Button mode="secondary" iconBefore={<Edit />} onClick={() => openFilterModal(filter)}>Изменить</Button>
+                                    <Button mode="dangerOutlined" iconBefore={<Delete />} onClick={() => deleteFilter(filter.id!)}>Удалить</Button>
                                 </div>
                             </div>
                         ))}
@@ -1034,7 +1043,7 @@ export function SettingsPage() {
                                     {activeBlocks.map((block) => (
                                         <div key={block.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0', borderBottom: '1px solid #333', fontSize: '13px' }}>
                                             <span>
-                                                <span style={{ color: '#e05555' }}>{block.remote_ip}</span>
+                                                <span style={{ color: 'var(--re-danger-hover)' }}>{block.remote_ip}</span>
                                                 {' на '}
                                                 <span style={{ color: 'var(--re-text-muted)' }}>{block.agent_id}</span>
                                                 {' - '}
@@ -1060,7 +1069,7 @@ export function SettingsPage() {
                                 <div className="card-content">
                                     <h4>Пороговые события</h4>
                                     {filterEvents.map((event) => (
-                                        <div key={event.id} style={{ fontSize: '12px', color: '#999', padding: '2px 0' }}>
+                                        <div key={event.id} style={{ fontSize: '12px', color: 'var(--re-text-muted)', padding: '2px 0' }}>
                                             [{event.kind}] фильтр #{event.filter_id} на {event.agent_id}
                                             {event.remote_ip ? ` от ${event.remote_ip}` : ''}
                                         </div>
@@ -1138,14 +1147,14 @@ export function SettingsPage() {
                                                 {' / '}
                                                 <span style={{ color: 'var(--re-text-secondary)' }}>{pf.filename}</span>
                                             </span>
-                                            <Button mode="secondary" style={{ cursor: 'pointer' }} onClick={() => deleteProto(pf.id)}>✕</Button>
+                                            <Button mode="secondary" style={{ cursor: 'pointer' }} iconBefore={<Cross />} aria-label={`Удалить ${pf.filename}`} onClick={() => deleteProto(pf.id)} />
                                         </div>
                                     );
                                 })}
                                 {protoFiles.length === 0 && <p style={{ color: '#666', fontSize: '12px' }}>Нет загруженных .proto файлов</p>}
                                 <div style={{ marginTop: '10px', borderTop: '1px solid #333', paddingTop: '10px' }}>
                                     <Select
-                                        value={protoServiceId}
+                                        aria-label="Сервис" value={protoServiceId}
                                         onChange={(e) => setProtoServiceId(e)}
                                         className="select-input"
                                         style={{ marginBottom: '8px' }}
@@ -1177,25 +1186,28 @@ export function SettingsPage() {
 
             {/* Service Modal */}
             {serviceModalOpen && (
-                <Modal visible onCancel={closeServiceModal} header={<>{editingService ? 'Редактировать сервис' : 'Добавить сервис'}</>} size="small" actions={{ FIRST_ACTION: { text: "Сохранить", mode: 'primary', onClick: saveService }, SECOND_ACTION: { text: "Отмена", mode: 'secondary', onClick: closeServiceModal } }}>
+                <Modal visible onCancel={closeServiceModal} header={<>{editingService ? 'Редактировать сервис' : 'Добавить сервис'}</>} size="small" actions={{ FIRST_ACTION: { text: "Сохранить", mode: 'primary', onClick: saveService, disabled: !serviceForm.name.trim() }, SECOND_ACTION: { text: "Отмена", mode: 'secondary', onClick: closeServiceModal } }}>
 
 
                         <div className="modal-body">
+                            <label className="field-label" htmlFor="service-name">Название сервиса</label>
                             <TextInput
                                 type="text"
-                                placeholder="Название сервиса"
+                                id="service-name" placeholder="Название сервиса"
                                 value={serviceForm.name}
                                 onChange={(e) => setServiceForm({ ...serviceForm, name: e })}
                             />
+                            <label className="field-label" htmlFor="service-port">Порт</label>
                             <TextInput
                                 type="number"
-                                placeholder="Порт"
+                                id="service-port" placeholder="Порт"
                                 value={serviceForm.port}
                                 onChange={(e) => setServiceForm({ ...serviceForm, port: parseInt(e) || 0 })}
                             />
+                            <label className="field-label" htmlFor="service-protocol">Протокол</label>
                             <Select
                                 className="select-input"
-                                value={serviceForm.protocol || 'TCP'}
+                                id="service-protocol" value={serviceForm.protocol || 'TCP'}
                                 onChange={(e) => setServiceForm({ ...serviceForm, protocol: e })}
                             >
                                 <Select.Option value="TCP">TCP</Select.Option>
@@ -1233,7 +1245,7 @@ export function SettingsPage() {
                                 </div>
                             )}
                             {serviceSyncNotice && (
-                                <p style={{ color: '#e8a33d', fontSize: '12px', margin: '6px 0' }}>{serviceSyncNotice}</p>
+                                <p role="status" className="form-warning">{serviceSyncNotice}</p>
                             )}
                             <div className="checkbox-group">
                                 <label className="checkbox-label">
@@ -1315,7 +1327,7 @@ export function SettingsPage() {
                         <div className="modal-body">
                             <Select
                                 className="select-input"
-                                value={containerAgentId}
+                                aria-label="Агент" value={containerAgentId}
                                 onChange={(e) => setContainerAgentId(e)}
                             >
                                 <Select.Option value="">Выберите агента</Select.Option>
@@ -1327,14 +1339,11 @@ export function SettingsPage() {
                             </Select>
 
                             {containers === null && !containersError && (
-                                <div className="containers-status">
-                                    <div className="spinner" />
-                                    <span>Запрашиваем список контейнеров у агента…</span>
-                                </div>
+                                <LoadNotice status="pending">Запрашиваем список контейнеров у агента…</LoadNotice>
                             )}
                             {containersError && (
                                 <div className="containers-status error">
-                                    <span>⚠ {containersError}</span>
+                                    <LoadNotice status="error">{containersError}</LoadNotice>
                                     {containersDockerError && (
                                         <span className="containers-hint">Проверьте, запущен ли Docker на хосте агента.</span>
                                     )}
@@ -1356,7 +1365,7 @@ export function SettingsPage() {
                                     )}
                                     <Select
                                         className="select-input"
-                                        value={selectedContainerName}
+                                        aria-label="Контейнер" value={selectedContainerName}
                                         onChange={(e) => pickContainer(e)}
                                     >
                                         <Select.Option value="">Выберите контейнер</Select.Option>
@@ -1399,7 +1408,7 @@ export function SettingsPage() {
                                             )}
                                             <TextInput
                                                 type="text"
-                                                placeholder="Название сервиса"
+                                                id="service-name" placeholder="Название сервиса"
                                                 value={containerServiceName}
                                                 onChange={(e) => setContainerServiceName(e)}
                                             />
@@ -1427,7 +1436,7 @@ export function SettingsPage() {
                             />
                             <div style={{ display: 'flex', gap: '8px' }}>
                                 <Select
-                                    value={filterForm.template_type}
+                                    aria-label="Тип шаблона" value={filterForm.template_type}
                                     onChange={(e) => {
                                         const kind = e;
                                         const next: Filter = { ...filterForm, template_type: kind };
@@ -1449,7 +1458,7 @@ export function SettingsPage() {
                                     {/* <option value="expression">Expression (CEL)</option> */}
                                 </Select>
                                 <Select
-                                    value={filterForm.action}
+                                    aria-label="Действие" value={filterForm.action}
                                     onChange={(e) => setFilterForm({ ...filterForm, action: e })}
                                     className="select-input"
                                     style={{ flex: 1 }}
@@ -1501,7 +1510,7 @@ export function SettingsPage() {
                             )} */}
                             <div style={{ display: 'flex', gap: '8px' }}>
                                 <Select
-                                    value={filterForm.direction}
+                                    aria-label="Направление" value={filterForm.direction}
                                     onChange={(e) => setFilterForm({ ...filterForm, direction: e })}
                                     className="select-input"
                                     style={{ flex: 1 }}
@@ -1738,7 +1747,7 @@ export function SettingsPage() {
                             </div> */}
 
                             {filterError && (
-                                <p style={{ color: '#e8a33d', fontSize: '12px', margin: '6px 0' }}>{filterError}</p>
+                                <p role="alert" className="form-error">{filterError}</p>
                             )}
                         </div>
                         

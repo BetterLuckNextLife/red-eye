@@ -1,4 +1,3 @@
-import './NotImplemented.css';
 
 export function NotImplemented({ label }: { label?: string }) {
     return (

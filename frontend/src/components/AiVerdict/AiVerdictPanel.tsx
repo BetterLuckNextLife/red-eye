@@ -1,3 +1,4 @@
+import { Modal } from '../Kuif/Modal';
 import { Button } from '../Kuif/Button';
 // JEV verdict badge, history and detail modal for one stream.
 // Provider-produced strings are rendered exclusively as React text nodes
@@ -14,7 +15,6 @@ import {
     verdictBadgeClass,
     type AiVerdict,
 } from '../../lib/aiVerdict';
-import './AiVerdict.css';
 
 const HISTORY_LIMIT = 20;
 
@@ -150,65 +150,62 @@ function VerdictDetailModal({ verdict, onClose }: { verdict: AiVerdict; onClose:
     const severity = answers?.severity;
 
     return (
-        <div className="jev-modal-backdrop" onClick={onClose}>
-            <div className="jev-modal" onClick={e => e.stopPropagation()}>
-                <div className="jev-modal-header">
-                    <span className={`jev-badge ${verdictBadgeClass(verdict.attack_class)} ${verdict.is_attack ? 'jev-attack' : 'jev-benign'}`}>
-                        {verdict.attack_class}
-                    </span>
-                    <span className="jev-modal-title">
-                        Стрим #{verdict.stream_id} · вердикт #{verdict.id} · {formatVerdictTime(verdict.created_at_unix)}
-                    </span>
-                    <Button mode="tertiary" className="jev-modal-close" onClick={onClose}>✕</Button>
+        <Modal visible dismissOnBackdrop size="large" onCancel={onClose} header={
+            <span className="jev-modal-header">
+                <span className={`jev-badge ${verdictBadgeClass(verdict.attack_class)} ${verdict.is_attack ? 'jev-attack' : 'jev-benign'}`}>
+                    {verdict.attack_class}
+                </span>
+                <span className="jev-modal-title">
+                    Стрим #{verdict.stream_id} · вердикт #{verdict.id} · {formatVerdictTime(verdict.created_at_unix)}
+                </span>
+            </span>
+        }>
+            <div className="jev-modal-grid">
+                <div><b>Вердикт:</b> {verdict.is_attack ? 'атака' : 'не атака'} (порог {verdict.ai_threshold})</div>
+                <div><b>Тяжесть:</b> {verdict.severity.toFixed(2)} - {severityLabel(verdict.severity)}</div>
+                <div><b>Пакеты:</b> {verdict.first_packet_id}..{verdict.last_packet_id} (проанализировано {verdict.analyzed_packet_count}, пропущено {verdict.omitted_packet_count} / {verdict.omitted_byte_count} байт)</div>
+                <div>
+                    <b>Контекст:</b> {verdict.truncated ? 'усечён - не полный' : 'полный'}
                 </div>
-
-                <div className="jev-modal-grid">
-                    <div><b>Вердикт:</b> {verdict.is_attack ? 'атака' : 'не атака'} (порог {verdict.ai_threshold})</div>
-                    <div><b>Тяжесть:</b> {verdict.severity.toFixed(2)} - {severityLabel(verdict.severity)}</div>
-                    <div><b>Пакеты:</b> {verdict.first_packet_id}..{verdict.last_packet_id} (проанализировано {verdict.analyzed_packet_count}, пропущено {verdict.omitted_packet_count} / {verdict.omitted_byte_count} байт)</div>
-                    <div>
-                        <b>Контекст:</b> {verdict.truncated ? 'усечён - не полный' : 'полный'}
-                    </div>
-                    <div><b>Модель:</b> {verdict.model} · prompt v{verdict.prompt_version}</div>
-                    <div><b>Стоимость:</b> {verdict.cost != null ? `$${verdict.cost.toFixed(6)}` : 'нет данных'} · токены: {verdict.input_tokens ?? '?'}</div>
-                    <div className="jev-sha"><b>SHA-256 транскрипта:</b> <code>{verdict.transcript_sha256.slice(0, 16)}...</code></div>
-                </div>
-
-                <div className="jev-section">
-                    <h5>Атомарные вопросы (noul, P(yes))</h5>
-                    {noulsSorted.map(noulRow)}
-                </div>
-
-                {choice && (
-                    <div className="jev-section">
-                        <h5>Класс атаки (choice)</h5>
-                        <div className="jev-noul-row">
-                            <span className="jev-noul-name">{choice.choice}</span>
-                            <span className="jev-noul-bar-wrap">
-                                <span className="jev-noul-bar" style={{ width: `${Math.round(choice.confidence * 100)}%` }} />
-                            </span>
-                            <span className="jev-noul-value">conf {choice.confidence.toFixed(3)}</span>
-                        </div>
-                    </div>
-                )}
-
-                {severity && (
-                    <div className="jev-section">
-                        <h5>Тяжесть (score)</h5>
-                        <div className="jev-noul-row">
-                            <span className="jev-noul-name">{severity.score.toFixed(2)}</span>
-                            <span className="jev-noul-bar-wrap">
-                                <span className="jev-noul-bar" style={{ width: `${Math.round((severity.score / 3) * 100)}%` }} />
-                            </span>
-                            <span className="jev-noul-value">conf {severity.confidence.toFixed(3)}</span>
-                        </div>
-                    </div>
-                )}
-
-                <p className="jev-disclaimer">
-                    Вердикт JEV - информационный: он ничего не блокирует и не влияет на агентов.
-                </p>
+                <div><b>Модель:</b> {verdict.model} · prompt v{verdict.prompt_version}</div>
+                <div><b>Стоимость:</b> {verdict.cost != null ? `$${verdict.cost.toFixed(6)}` : 'нет данных'} · токены: {verdict.input_tokens ?? '?'}</div>
+                <div className="jev-sha"><b>SHA-256 транскрипта:</b> <code>{verdict.transcript_sha256.slice(0, 16)}...</code></div>
             </div>
-        </div>
+
+            <div className="jev-section">
+                <h5>Атомарные вопросы (noul, P(yes))</h5>
+                {noulsSorted.map(noulRow)}
+            </div>
+
+            {choice && (
+                <div className="jev-section">
+                    <h5>Класс атаки (choice)</h5>
+                    <div className="jev-noul-row">
+                        <span className="jev-noul-name">{choice.choice}</span>
+                        <span className="jev-noul-bar-wrap">
+                            <span className="jev-noul-bar" style={{ width: `${Math.round(choice.confidence * 100)}%` }} />
+                        </span>
+                        <span className="jev-noul-value">conf {choice.confidence.toFixed(3)}</span>
+                    </div>
+                </div>
+            )}
+
+            {severity && (
+                <div className="jev-section">
+                    <h5>Тяжесть (score)</h5>
+                    <div className="jev-noul-row">
+                        <span className="jev-noul-name">{severity.score.toFixed(2)}</span>
+                        <span className="jev-noul-bar-wrap">
+                            <span className="jev-noul-bar" style={{ width: `${Math.round((severity.score / 3) * 100)}%` }} />
+                        </span>
+                        <span className="jev-noul-value">conf {severity.confidence.toFixed(3)}</span>
+                    </div>
+                </div>
+            )}
+
+            <p className="jev-disclaimer">
+                Вердикт JEV - информационный: он ничего не блокирует и не влияет на агентов.
+            </p>
+        </Modal>
     );
 }

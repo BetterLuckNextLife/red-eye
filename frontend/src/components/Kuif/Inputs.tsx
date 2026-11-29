@@ -1,3 +1,4 @@
+import { Select as HexaSelect, type SelectProps } from '@kaspersky/hexa-ui/select';
 import { forwardRef } from 'react';
 import { Textbox, TextboxWithRef, type TextboxProps } from '@kaspersky/hexa-ui/input';
 
@@ -17,3 +18,9 @@ export const TextInput = forwardRef<HTMLInputElement, Omit<TextboxProps, 'value'
 ));
 TextInput.displayName = 'TextInput';
 export const Textarea = Textbox.Textarea;
+
+// Existing Option children carry the display labels, including the empty-value option.
+export function Select(props: SelectProps) {
+  return <HexaSelect optionLabelProp={props.children ? 'children' : 'label'} {...props} />;
+}
+Select.Option = HexaSelect.Option;

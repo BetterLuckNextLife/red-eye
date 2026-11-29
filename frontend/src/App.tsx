@@ -1,16 +1,18 @@
 import { useState } from 'react';
+import { ArrowDoubleLeft, ArrowDoubleRight } from '@kaspersky/hexa-ui-icons/16';
+import { Button } from './components/Kuif/Button';
 import { Menu } from '@kaspersky/hexa-ui/menu';
 import { Analytics, Agents, Settings, Ai, Network } from '@kaspersky/hexa-ui-icons/24';
 import { AlertToast } from './components/AlertToast';
-import { PagesProvider, RenderPage, usePages } from './PagesProvider';
+import { PagesProvider, RenderPage, Transit, usePages } from './PagesProvider';
 import { RedEyeProvider } from './context/RedEyeContext';
 
 const destinations = [
-  { state: '/', key: 'Dashboard', icon: Analytics },
-  { state: '/packets', key: 'Traffic investigation', icon: Network },
-  { state: '/agents', key: 'Agents', icon: Agents },
-  { state: '/settings', key: 'Settings', icon: Settings },
-  { state: '/ai', key: 'AI & integrations', icon: Ai },
+  { state: '/', key: 'Обзор', compact: 'Обзор', icon: Analytics },
+  { state: '/packets', key: 'Исследование трафика', compact: 'Трафик', icon: Network },
+  { state: '/agents', key: 'Агенты', compact: 'Агенты', icon: Agents },
+  { state: '/settings', key: 'Настройки', compact: 'Настройки', icon: Settings },
+  { state: '/ai', key: 'AI и интеграции', compact: 'AI', icon: Ai },
 ];
 
 function Workspace() {
@@ -19,25 +21,23 @@ function Workspace() {
   const login = name === '/login';
   return (
     <div className={`section ${login ? 'workspace-login' : ''}`}>
-      <a className="skip-link" href="#main-content">Skip to content</a>
+      <a className="skip-link" href="#main-content">К содержимому</a>
       {!login && <>
         <header className="workspace-header">
           <a href="/" className="workspace-brand" onClick={e => { e.preventDefault(); navigate('/'); }}>
-            <span className="workspace-mark">r<span>e</span></span>
+            <img src="/red-eye.svg" width="30" height="30" alt="" />
             <strong>RedEye</strong>
           </a>
-          <span className="workspace-product">Traffic analysis</span>
-          <span className="workspace-context">Security workspace</span>
+          <span className="workspace-product">Анализ трафика</span>
         </header>
-        <nav className="workspace-navigation" aria-label="Main navigation">
+        <nav className="workspace-navigation" aria-label="Основная навигация">
           <Menu
             applyAppTheme
             style={{ background: "var(--re-nav-bg)" }}
-            width={240}
+            width={212}
             collapsedWidth={64}
             collapsed={collapsed}
             onCollapse={setCollapsed}
-            minimizerBottom
             navItems={destinations.map(item => ({
               ...item, href: item.state, active: name === item.state,
               canBeAddedAsFav: false,
@@ -48,11 +48,22 @@ function Workspace() {
               },
             }))}
           >
-            {!collapsed && <div className="navigation-caption">WORKSPACE</div>}
+            <Button mode="tertiary" size="small" className="menu-size-control"
+              aria-label={collapsed ? 'Развернуть меню' : 'Свернуть меню'}
+              aria-expanded={!collapsed}
+              iconBefore={collapsed ? <ArrowDoubleRight /> : <ArrowDoubleLeft />}
+              onClick={() => setCollapsed(value => !value)}>
+              {collapsed ? undefined : 'Свернуть меню'}
+            </Button>
           </Menu>
+          <div className="compact-navigation">
+            {destinations.map(({ state, compact, icon: Icon }) => (
+              <Transit key={state} to={state}><Icon aria-hidden /><span>{compact}</span></Transit>
+            ))}
+          </div>
         </nav>
       </>}
-      <main className="content" id="main-content"><RenderPage /></main>
+      <main className="content" id="main-content" tabIndex={-1}><RenderPage /></main>
       {!login && <AlertToast />}
     </div>
   );

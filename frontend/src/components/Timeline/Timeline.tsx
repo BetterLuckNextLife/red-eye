@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import './Timeline.css';
 
 interface Stream {
     id: number;
@@ -83,7 +82,7 @@ export function Timeline({ streams, selectedStreamId, onStreamClick }: TimelineP
         <div className="timeline-container">
             <div className="timeline-bars">
                 {layout.bars.map(({ stream: s, left, width, row, cls }) => (
-                    <div
+                    <button type="button"
                         key={s.id}
                         className={`timeline-bar timeline-bar--${cls} ${s.id === selectedStreamId ? 'timeline-bar--selected' : ''}`}
                         style={{

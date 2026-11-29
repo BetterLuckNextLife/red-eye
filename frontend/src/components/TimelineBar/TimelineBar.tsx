@@ -1,11 +1,11 @@
+import { ArrowDownMini, ArrowUpMini } from '@kaspersky/hexa-ui-icons/16';
 import { Button } from '../Kuif/Button';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
-import './TimelineBar.css';
 
-const PACKETS_COLOR = '#0089ce';   // синий — пакеты
-const FLAGS_COLOR = '#e74c3c';     // красный — флаги
+const PACKETS_COLOR = 'var(--re-accent)';   // синий — пакеты
+const FLAGS_COLOR = 'var(--re-danger)';     // красный — флаги
 /// Nonzero values must stay visible even against a huge counterpart:
 /// floor for the scaled bar height (viewBox units of 0..100).
 const MIN_BAR_HEIGHT = 2.5;
@@ -335,8 +335,16 @@ export function TimelineBar({ onSelect, onClear, clearRef }: TimelineBarProps) {
 
     return (
         <>
-            <div className={`timeline-bar-wrapper${collapsed ? ' collapsed' : ''}`}>
-                <div className="timeline-caption"><strong>Traffic over time</strong><span>Drag to select a time range</span></div>
+            <div hidden={collapsed} className={`timeline-bar-wrapper${collapsed ? ' collapsed' : ''}`}>
+                <div className="timeline-caption">
+                    <strong>Трафик по времени</strong><span>Выделите интервал на графике</span>
+                    {chartData && chartData.bars.length > 0 && (
+                        <div className="timeline-bar-legend">
+                            <span><i className="legend-swatch legend-packets" /> пакеты</span>
+                            <span><i className="legend-swatch legend-flags" /> флаги</span>
+                        </div>
+                    )}
+                </div>
                 <div
                     className="timeline-bar-container"
                     ref={chartRef}
@@ -345,53 +353,47 @@ export function TimelineBar({ onSelect, onClear, clearRef }: TimelineBarProps) {
                     onMouseLeave={handleChartMouseLeave}
                 >
                     <div className="timeline-bar-controls" onMouseDown={e => e.stopPropagation()}>
-                        <Button mode="secondary" className="timeline-bar-scroll" onClick={scrollLeft} title="Scroll left 5 min" aria-label="Previous 5 minutes">−5m</Button>
-                        {!isLive && <Button mode="secondary" className="timeline-bar-live" onClick={resetToLive} title="Reset to live">Live</Button>}
-                        <Button mode="secondary" className="timeline-bar-scroll" onClick={scrollRight} title="Scroll right 5 min" aria-label="Next 5 minutes">+5m</Button>
-                        <Button mode="tertiary" className="timeline-bar-toggle" onClick={toggleCollapsed} title="Collapse timeline">▲</Button>
+                        <Button mode="tertiary" size="small" className="timeline-bar-scroll" onClick={scrollLeft} title="Scroll left 5 min" aria-label="Previous 5 minutes">−5m</Button>
+                        {!isLive && <Button mode="tertiary" size="small" className="timeline-bar-live" onClick={resetToLive} title="Reset to live">Live</Button>}
+                        <Button mode="tertiary" size="small" className="timeline-bar-scroll" onClick={scrollRight} title="Scroll right 5 min" aria-label="Next 5 minutes">+5m</Button>
+                        <Button mode="tertiary" className="timeline-bar-toggle" onClick={toggleCollapsed} size="small" iconBefore={<ArrowUpMini />} aria-label="Свернуть график" aria-expanded={true} title="Свернуть график" />
                     </div>
 
                     <div className="timeline-bar-chart">
                         {chartData && chartData.bars.length > 0 && (
-                            <>
-                                <svg
-                                    width="100%"
-                                    height="100%"
-                                    viewBox="0 0 100 100"
-                                    preserveAspectRatio="none"
-                                >
-                                    {/* Back bars of the pairs — light */}
-                                    {chartData.bars.filter(b => !b.front).map((bar, i) => (
-                                        <rect
-                                            key={`back${i}`}
-                                            x={bar.x}
-                                            y={bar.y}
-                                            width={chartData.barWidthPct}
-                                            height={bar.height}
-                                            fill={bar.color}
-                                            opacity={0.45}
-                                            rx={0.3}
-                                        />
-                                    ))}
-                                    {/* Front bars — dense, painted over the back ones */}
-                                    {chartData.bars.filter(b => b.front).map((bar, i) => (
-                                        <rect
-                                            key={`front${i}`}
-                                            x={bar.x}
-                                            y={bar.y}
-                                            width={chartData.barWidthPct}
-                                            height={bar.height}
-                                            fill={bar.color}
-                                            opacity={0.95}
-                                            rx={0.3}
-                                        />
-                                    ))}
-                                </svg>
-                                <div className="timeline-bar-legend" onMouseDown={e => e.stopPropagation()}>
-                                    <span><i className="legend-swatch legend-packets" /> пакеты</span>
-                                    <span><i className="legend-swatch legend-flags" /> флаги</span>
-                                </div>
-                            </>
+                            <svg
+                                width="100%"
+                                height="100%"
+                                viewBox="0 0 100 100"
+                                preserveAspectRatio="none"
+                            >
+                                {/* Back bars of the pairs — light */}
+                                {chartData.bars.filter(b => !b.front).map((bar, i) => (
+                                    <rect
+                                        key={`back${i}`}
+                                        x={bar.x}
+                                        y={bar.y}
+                                        width={chartData.barWidthPct}
+                                        height={bar.height}
+                                        fill={bar.color}
+                                        opacity={0.45}
+                                        rx={0.3}
+                                    />
+                                ))}
+                                {/* Front bars — dense, painted over the back ones */}
+                                {chartData.bars.filter(b => b.front).map((bar, i) => (
+                                    <rect
+                                        key={`front${i}`}
+                                        x={bar.x}
+                                        y={bar.y}
+                                        width={chartData.barWidthPct}
+                                        height={bar.height}
+                                        fill={bar.color}
+                                        opacity={0.95}
+                                        rx={0.3}
+                                    />
+                                ))}
+                            </svg>
                         )}
 
                         {selectionRect && (
@@ -438,14 +440,14 @@ export function TimelineBar({ onSelect, onClear, clearRef }: TimelineBarProps) {
 
             {collapsed && (
                 <div className="timeline-bar-expand-btn">
-                    <Button mode="secondary" onClick={toggleCollapsed}>▼ Timeline</Button>
+                    <Button mode="tertiary" size="small" iconBefore={<ArrowDownMini />} onClick={toggleCollapsed} aria-expanded={false}>Показать график</Button>
                 </div>
             )}
 
             {hoverEntries && hover && (() => {
                 const W = 200;
                 const x = Math.max(8, Math.min(hover.x + 14, window.innerWidth - W - 8));
-                const y = Math.max(8, hover.y + 16);
+                const y = Math.max(8, Math.min(hover.y + 16, window.innerHeight - 100));
                 const d = new Date(hover.ts * 1000);
                 const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
                 return (

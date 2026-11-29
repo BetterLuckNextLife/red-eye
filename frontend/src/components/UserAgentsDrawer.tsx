@@ -1,6 +1,6 @@
+import { Select } from './Kuif/Inputs';
 import { Modal } from './Kuif/Modal';
 import { Button } from './Kuif/Button';
-import { Select } from '@kaspersky/hexa-ui/select';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
     copyText,
@@ -9,7 +9,6 @@ import {
     UserAgentsOrder,
     UserAgentsSort,
 } from '../lib/api';
-import './UserAgentsDrawer.css';
 
 interface DrawerAgent {
     agent_id: string;
@@ -199,7 +198,10 @@ export function UserAgentsDrawer({ serviceId, serviceName, agents, onClose, onDr
                             onClick={() => onDrillDown(item.user_agent!, agentFilter || undefined)}
                             title="Открыть стримы с этим точным значением"
                         >
-                            <div className="ua-value">{item.user_agent}</div>
+                            <button type="button" className="ua-value" title="Открыть потоки"
+                                onClick={event => { event.stopPropagation(); onDrillDown(item.user_agent!, agentFilter || undefined); }}>
+                                {item.user_agent}
+                            </button>
                             <div className="ua-meta">
                                 <span className="ua-count">{item.message_count}</span>
                                 <span className="ua-time" title="Первое появление">{formatTime(item.first_seen)}</span>
@@ -215,7 +217,7 @@ export function UserAgentsDrawer({ serviceId, serviceName, agents, onClose, onDr
                                     }}
                                     title="Скопировать точное значение"
                                 >
-                                    {copied === item.user_agent ? 'ok' : 'copy'}
+                                    {copied === item.user_agent ? 'Скопировано' : 'Копировать'}
                                 </Button>
                             </div>
                         </div>

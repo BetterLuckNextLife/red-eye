@@ -1,8 +1,8 @@
+import { LoadNotice, PageHeading } from '../../components/Kuif/Workspace';
 import { Transit } from '../../PagesProvider';
 import { Card } from '@kaspersky/hexa-ui/card';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
-import './MainPage.css';
 
 // Stat tiles poll on a plain interval, independent of the WS connection.
 // (WS never invalidates these queries, so connection-aware gating froze them.)
@@ -41,46 +41,48 @@ interface FarmStatus {
 }
 
 export function MainPage() {
-    const { data: agents = [] } = useQuery({
+    const { data: agents = [], status: agentsStatus, dataUpdatedAt: agentsUpdatedAt } = useQuery({
         queryKey: ['agents'],
         queryFn: ({ signal }) => apiFetch<Agent[]>('/api/agent', signal),
         refetchInterval: STATS_INTERVAL_MS,
         select: (d) => Array.isArray(d) ? d : [],
     });
 
-    const { data: metrics = [] } = useQuery({
+    const { data: metrics = [], status: metricsStatus } = useQuery({
         queryKey: ['tagMetrics'],
         queryFn: ({ signal }) => apiFetch<TagMetric[]>('/api/tag/metrics?minutes=30', signal),
         refetchInterval: STATS_INTERVAL_MS,
     });
 
-    const { data: streams = [] } = useQuery({
+    const { data: streams = [], status: streamsStatus } = useQuery({
         queryKey: ['recentStreams'],
         queryFn: ({ signal }) => apiFetch<StreamSummary[]>('/api/stream?limit=10&offset=0', signal),
         refetchInterval: STATS_INTERVAL_MS,
         select: (d) => Array.isArray(d) ? d : [],
     });
 
-    const { data: farmStatus = { farm_url: '', farm_enabled: 'false' } } = useQuery({
+    const { data: farmStatus = { farm_url: '', farm_enabled: 'false' }, status: farmLoadStatus, dataUpdatedAt: farmStatusUpdatedAt } = useQuery({
         queryKey: ['farmStatus'],
         queryFn: ({ signal }) => apiFetch<FarmStatus>('/api/settings', signal),
         refetchInterval: STATS_INTERVAL_MS,
     });
 
-    const { data: flagBalance = [] } = useQuery({
+    const { data: flagBalance = [], status: flagBalanceStatus } = useQuery({
         queryKey: ['flagBalance'],
         queryFn: ({ signal }) => apiFetch<any[]>('/api/tag/flag-balance?minutes=5', signal),
         refetchInterval: STATS_INTERVAL_MS,
         select: (d) => Array.isArray(d) ? d : [],
     });
 
-    const { data: packetsPerMin = null } = useQuery({
+    const { data: packetsPerMin = null, status: packetsPerMinStatus } = useQuery({
         queryKey: ['statsRate'],
         queryFn: ({ signal }) => apiFetch<{ packets_per_minute: number }>('/api/stats/rate', signal),
         refetchInterval: STATS_INTERVAL_MS,
         select: (d) => d?.packets_per_minute ?? null,
     });
 
+    const statuses = [agentsStatus, metricsStatus, streamsStatus, farmLoadStatus, flagBalanceStatus, packetsPerMinStatus];
+    const overviewStatus = statuses.includes('error') ? 'error' : statuses.includes('pending') ? 'pending' : 'success';
     const onlineAgents = agents.filter(a => a.online);
     const totalProxyRules = agents.reduce((sum, a) => sum + a.harpoon_rules.length, 0);
     const totalFilters = agents.reduce((sum, a) => sum + a.active_filters, 0);
@@ -124,25 +126,34 @@ export function MainPage() {
 
     return (
         <div className="MainPage">
-            <div className="page-heading workspace-heading"><div><h1>Dashboard</h1><p>Traffic, detections and collection agents at a glance.</p></div><Transit to="/packets">Investigate traffic →</Transit></div>
-            {agents.length === 0 && <div className="setup-guide"><div><strong>Start collecting traffic</strong><p>Connect an agent to your host, then configure the service ports you want to inspect.</p></div><div className="setup-guide-links"><Transit to="/agents">1. Connect an agent →</Transit><Transit to="/settings">2. Configure services →</Transit></div></div>}
+            <PageHeading title="Обзор" description="Трафик, срабатывания и состояние агентов."
+                action={<Transit to="/packets">Исследовать трафик</Transit>} />
+            <LoadNotice status={overviewStatus}>
+                {overviewStatus === 'error' ? 'Часть данных обзора недоступна. Обновление повторится автоматически.' : 'Загрузка обзора…'}
+            </LoadNotice>
+            {agentsStatus === 'success' && agents.length === 0 && (
+                <div className="setup-guide">
+                    <div><strong>Подключите первый агент</strong><p>После подключения укажите порты сервисов для наблюдения.</p></div>
+                    <div className="setup-guide-links"><Transit to="/agents">Подключить агент</Transit><Transit to="/settings">Настроить сервисы</Transit></div>
+                </div>
+            )}
             {/* Stats Row */}
             <div className="stats-row">
                 <Card className="stat-card">
-                    <div className="stat-value">{onlineAgents.length}<span className="stat-total">/{agents.length}</span></div>
+                    <div className="stat-value">{agentsUpdatedAt ? <>{onlineAgents.length}<span className="stat-total">/{agents.length}</span></> : '—'}</div>
                     <div className="stat-label">Агенты онлайн</div>
                 </Card>
                 <Card className="stat-card">
-                    <div className="stat-value">{totalProxyRules}</div>
+                    <div className="stat-value">{agentsUpdatedAt ? totalProxyRules : '—'}</div>
                     <div className="stat-label">Proxy правила</div>
                 </Card>
                 <Card className="stat-card">
-                    <div className="stat-value">{totalFilters}</div>
+                    <div className="stat-value">{agentsUpdatedAt ? totalFilters : '—'}</div>
                     <div className="stat-label">Активных фильтров</div>
                 </Card>
                 <Card className="stat-card">
                     <div className={`stat-value ${farmActive ? 'stat-active' : 'stat-inactive'}`}>
-                        {farmActive ? 'ON' : 'OFF'}
+                        {farmStatusUpdatedAt ? (farmActive ? 'ON' : 'OFF') : '—'}
                     </div>
                     <div className="stat-label">Flag Farm</div>
                 </Card>
@@ -178,7 +189,7 @@ export function MainPage() {
                                         <td className="fb-num">{row.incoming ?? 0}</td>
                                         <td className="fb-num">{row.outgoing ?? 0}</td>
                                         <td className={`fb-balance ${isOk ? 'fb-ok' : isLeak ? 'fb-leak' : ''}`}>
-                                            {isOk ? 'OK' : isLeak ? `⚠ -${balance}` : balance > 0 ? `+${balance}` : `${balance}`}
+                                            {isOk ? 'OK' : isLeak ? `−${balance}` : balance > 0 ? `+${balance}` : `${balance}`}
                                         </td>
                                     </tr>
                                 );
@@ -203,7 +214,7 @@ export function MainPage() {
                             ))}
                         </div>
                     ) : (
-                        <div className="empty-state">Нет срабатываний</div>
+                        <div className="empty-state">{metricsStatus === 'success' ? 'Нет срабатываний' : '—'}</div>
                     )}
                 </Card>
 
@@ -215,14 +226,14 @@ export function MainPage() {
                             {streams.map(s => (
                                 <div key={s.id} className="recent-stream-row">
                                     <div className="recent-stream-info">
-                                        <a href={`/packets?streams=${s.id}`} className="recent-stream-service" title="Inspect stream">{s.service_name}</a>
+                                        <a href={`/packets?streams=${s.id}`} className="recent-stream-service" title={s.service_name}>{s.service_name}</a>
                                         {s.l7_protocol !== 'unknown' && (
-                                            <span className="badge info-badge" style={{ fontSize: '10px', padding: '1px 5px' }}>
+                                            <span className="badge info-badge">
                                                 {s.l7_protocol}
                                             </span>
                                         )}
                                         {s.tags.map((t, i) => (
-                                            <span key={i} className="badge option-badge" style={{ fontSize: '10px', padding: '1px 5px' }}>
+                                            <span key={i} className="badge option-badge">
                                                 {t}
                                             </span>
                                         ))}
@@ -235,7 +246,7 @@ export function MainPage() {
                             ))}
                         </div>
                     ) : (
-                        <div className="empty-state">Нет стримов</div>
+                        <div className="empty-state">{streamsStatus === 'success' ? 'Нет стримов' : '—'}</div>
                     )}
                 </Card>
 
@@ -245,12 +256,12 @@ export function MainPage() {
                     {agents.map(a => (
                         <div key={a.agent_id} className="agent-summary-row">
                             <div className="agent-summary-left">
-                                <span className={`status-dot ${a.online ? 'online' : 'offline'}`} />
+                                <span className={`status-dot ${a.online ? 'online' : 'offline'}`} role="img" aria-label={a.online ? 'В сети' : 'Не в сети'} />
                                 <span className="agent-summary-name">{a.agent_id}</span>
                             </div>
                             <div className="agent-summary-right">
                                 {a.harpoon_rules.length > 0 && (
-                                    <span className="badge option-badge" style={{ fontSize: '10px', padding: '1px 5px' }}>
+                                    <span className="badge option-badge">
                                         {a.harpoon_rules.length} proxy
                                     </span>
                                 )}
@@ -260,7 +271,7 @@ export function MainPage() {
                             </div>
                         </div>
                     ))}
-                    {agents.length === 0 && <div className="empty-state">Нет агентов</div>}
+                    {agents.length === 0 && <div className="empty-state">{agentsStatus === 'success' ? 'Нет агентов' : '—'}</div>}
                 </Card>
             </div>
         </div>

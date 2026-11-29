@@ -1,7 +1,7 @@
+import { LoadNotice } from '../../components/Kuif/Workspace';
 import { Button } from '../../components/Kuif/Button';
-import { Select } from '@kaspersky/hexa-ui/select';
-import { TextInput } from '../../components/Kuif/Inputs';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Select, TextInput } from '../../components/Kuif/Inputs';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { errorMessage } from '../../lib/api';
 import { createMcpToken, fetchMcpTokens, fetchSocStatus, revokeMcpToken, type McpToken } from '../../lib/socTriage';
 import { AiColumn } from './AiColumn';
@@ -15,7 +15,7 @@ function tokenExpiry(token: McpToken): string {
 }
 
 export function McpColumn() {
-    const [tokens, setTokens] = useState<McpToken[]>([]);
+    const [tokens, setTokens] = useState<McpToken[] | null>(null);
     const [fullControlAllowed, setFullControlAllowed] = useState(false);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [formOpen, setFormOpen] = useState(false);
@@ -23,8 +23,9 @@ export function McpColumn() {
     const [capability, setCapability] = useState('read_only');
     const [expiryDays, setExpiryDays] = useState('');
     const [created, setCreated] = useState<{ name: string; token: string } | null>(null);
-    const [feedback, setFeedback] = useState<Feedback | null>(null);
+    const [feedback, setFeedback] = useState<(Feedback & { field?: 'name' | 'expiry' }) | null>(null);
     const [busy, setBusy] = useState(false);
+    const focusOpener = useRef(false);
 
     const reload = useCallback(async () => {
         try {
@@ -44,11 +45,13 @@ export function McpColumn() {
     }, [reload]);
 
     const closeForm = () => {
+        focusOpener.current = true;
         setFormOpen(false);
         setFeedback(null);
     };
 
     const openForm = () => {
+        focusOpener.current = false;
         setFeedback(null);
         setName('');
         setCapability('read_only');
@@ -60,13 +63,15 @@ export function McpColumn() {
         e.preventDefault();
         const label = name.trim();
         if (!label) {
-            setFeedback({ kind: 'error', text: 'Укажите название' });
+            setFeedback({ kind: 'error', field: 'name', text: 'Укажите название' });
+            document.getElementById('mcp-token-name')?.focus();
             return;
         }
         const days = Number(expiryDays);
         const limited = expiryDays.trim() !== '';
         if (limited && (!Number.isInteger(days) || days <= 0)) {
-            setFeedback({ kind: 'error', text: 'Срок: целое число дней' });
+            setFeedback({ kind: 'error', field: 'expiry', text: 'Срок: целое число дней' });
+            document.getElementById('mcp-token-expiry')?.focus();
             return;
         }
         setFeedback(null);
@@ -99,7 +104,7 @@ export function McpColumn() {
     return (
         <AiColumn
             title="MCP"
-            action={!formOpen && <Button mode="secondary" type="button" className="ai-btn ai-btn--pill" onClick={openForm}>+ Токен</Button>}
+            action={!formOpen && <Button mode="secondary" type="button" className="ai-btn ai-btn--pill" autoFocus={focusOpener.current} onClick={openForm}>+ Токен</Button>}
         >
             {formOpen && (
                 <form className="ai-panel" onSubmit={submit}>
@@ -111,6 +116,9 @@ export function McpColumn() {
                                 className="ai-input"
                                 value={name}
                                 onChange={e => setName(e)}
+                                aria-invalid={feedback?.field === 'name'}
+                                aria-describedby={feedback?.field === 'name' ? 'mcp-form-error' : undefined}
+                                validationStatus={feedback?.field === 'name' ? 'error' : 'default'}
                                 autoFocus
                             />
                         </div>
@@ -139,6 +147,9 @@ export function McpColumn() {
                                 placeholder="бессрочно"
                                 value={expiryDays}
                                 onChange={e => setExpiryDays(e)}
+                                aria-invalid={feedback?.field === 'expiry'}
+                                aria-describedby={feedback?.field === 'expiry' ? 'mcp-form-error' : undefined}
+                                validationStatus={feedback?.field === 'expiry' ? 'error' : 'default'}
                             />
                         </div>
                     </div>
@@ -150,7 +161,7 @@ export function McpColumn() {
                 </form>
             )}
 
-            <FeedbackLine feedback={feedback} />
+            <FeedbackLine id={feedback?.field ? 'mcp-form-error' : undefined} feedback={feedback} />
 
             {created && (
                 <SecretReveal
@@ -160,7 +171,8 @@ export function McpColumn() {
                 />
             )}
 
-            {tokens.length > 0 ? (
+            {tokens === null && !loadError && <LoadNotice status="pending">Загрузка токенов…</LoadNotice>}
+            {tokens && tokens.length > 0 ? (
                 <ul className="ai-tokens">
                     {tokens.map(t => (
                         <li key={t.id} className={t.revoked ? 'ai-token ai-token--revoked' : 'ai-token'}>
@@ -179,7 +191,7 @@ export function McpColumn() {
                         </li>
                     ))}
                 </ul>
-            ) : !formOpen && <p className="ai-empty">Токенов нет</p>}
+            ) : tokens && !formOpen && !loadError && <p className="ai-empty">Токенов нет</p>}
 
             {loadError && <FeedbackLine feedback={{ kind: 'error', text: loadError }} />}
         </AiColumn>

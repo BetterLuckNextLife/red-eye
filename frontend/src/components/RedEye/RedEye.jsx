@@ -1,25 +1,36 @@
-import "./RedEye.css"
 import { useState, useEffect } from 'react';
 import { useRedEye } from '../../context/RedEyeContext';
+
+const stateClasses = ["eye__apple__center", "eye__apple__right", "eye__apple__left", "eye__apple__center", "eye__apple__focus", "eye__apple__center"];
 
 export const RedEye = () => {
     const { isActive, toggle } = useRedEye();
     const [state, setEyeState] = useState(0);
 
-    const stateClasses = ["eye__apple__center", "eye__apple__right", "eye__apple__left", "eye__apple__center", "eye__apple__focus", "eye__apple__center"];
 
     useEffect(() => {
-            const interval = setInterval(() => {
-                if(window.location.pathname !== '/packets')
-                {
-                    setEyeState((state) => (state + 1) % stateClasses.length);
-                }
-                else if(!isActive) {
-                    setEyeState((state) => (state + 1) % 4);
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let interval;
+        const syncMotion = () => {
+            clearInterval(interval);
+            if (motion.matches) {
+                setEyeState(0);
+                return;
+            }
+            interval = setInterval(() => {
+                if (window.location.pathname !== '/packets') {
+                    setEyeState(state => (state + 1) % stateClasses.length);
+                } else if (!isActive) {
+                    setEyeState(state => (state + 1) % 4);
                 }
             }, 1500);
-
-            return () => clearInterval(interval);
+        };
+        syncMotion();
+        motion.addEventListener('change', syncMotion);
+        return () => {
+            motion.removeEventListener('change', syncMotion);
+            clearInterval(interval);
+        };
     }, [isActive]);
 
     const handleClick = () => {
@@ -35,15 +46,7 @@ export const RedEye = () => {
             <div className={`eye__apple ${stateClass}`} >
                 <div className={`eye__apple__apple`} />
             </div>
-            <div className="bloodrop">
-                <svg viewBox="0 0 30 42">
-                    <path fill="transparent" stroke="#000" strokeWidth="1.5"
-                        d="M15 3
-           Q16.5 6.8 25 18
-           A12.8 12.8 0 1 1 5 18
-           Q13.5 6.8 15 3z" />
-                </svg>
-            </div>
+            <span className="bloodrop" aria-hidden />
         </div>
     );
 };

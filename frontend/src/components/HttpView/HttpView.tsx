@@ -1,6 +1,6 @@
+import { ArrowDownMini, ArrowRightMini, Cross, Search } from '@kaspersky/hexa-ui-icons/16';
 import { Button } from '../Kuif/Button';
 import { useState, useEffect } from 'react';
-import './HttpView.css';
 
 interface HttpHeader {
   id: number;
@@ -141,7 +141,7 @@ export default function HttpView({ streamId, onStreamNavigate }: Props) {
             {searchFilters.map((f, i) => (
               <span key={i} className="search-chip">
                 {f.name}: {f.value.length > 30 ? f.value.slice(0, 30) + '...' : f.value}
-                <Button mode="secondary" onClick={() => removeSearchFilter(i)}>✕</Button>
+                <Button mode="tertiary" size="small" aria-label="Снять фильтр" iconBefore={<Cross />} onClick={() => removeSearchFilter(i)} />
               </span>
             ))}
           </div>
@@ -175,11 +175,11 @@ export default function HttpView({ streamId, onStreamNavigate }: Props) {
       <div className="http-messages">
         {messages.map(msg => (
           <div key={msg.id} className="http-message">
-            <div
+            <button type="button" aria-expanded={expanded === msg.id}
               className={`http-message-header ${expanded === msg.id ? 'expanded' : ''}`}
               onClick={() => toggleExpand(msg.id)}
             >
-              <span className="expand-icon">{expanded === msg.id ? '▼' : '▶'}</span>
+              {expanded === msg.id ? <ArrowDownMini /> : <ArrowRightMini />}
               {msg.is_request ? (
                 <>
                   <span className="http-method">{msg.method}</span>
@@ -201,7 +201,7 @@ export default function HttpView({ streamId, onStreamNavigate }: Props) {
                 )}
                 <span className="http-version">HTTP/{msg.http_version}</span>
               </span>
-            </div>
+            </button>
 
             {expanded === msg.id && headers[msg.id] && (
               <div className="http-message-body">
@@ -211,15 +211,13 @@ export default function HttpView({ streamId, onStreamNavigate }: Props) {
                       <span className="header-name">{h.name}:</span>
                       <span className="header-value">{h.value}</span>
                       <Button mode="secondary"
-                        className="search-btn"
+                        size="small" iconBefore={<Search />} aria-label={`Найти ${h.name}`} className="search-btn"
                         title={`Найти стримы с ${h.name}: ${h.value}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           addSearchFilter(h.name, h.value);
                         }}
-                      >
-                        🔍
-                      </Button>
+                      />
                     </div>
                   ))}
                 </div>

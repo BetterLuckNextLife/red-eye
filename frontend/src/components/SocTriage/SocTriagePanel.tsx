@@ -1,3 +1,4 @@
+import { Modal } from '../Kuif/Modal';
 import { Button } from '../Kuif/Button';
 // SOC triage panel for one stream: manual trigger, queue/result state and
 // revision history. All model and operator strings render as React text
@@ -16,7 +17,6 @@ import {
     submitSocTriage,
     type SocResult,
 } from '../../lib/socTriage';
-import './SocTriage.css';
 
 const HISTORY_LIMIT = 20;
 
@@ -177,79 +177,76 @@ export function SocTriagePanel({ streamId }: { streamId: number }) {
 
 function ResultDetailModal({ result, onClose }: { result: SocResult; onClose: () => void }) {
     return (
-        <div className="soc-modal-backdrop" onClick={onClose}>
-            <div className="soc-modal" onClick={e => e.stopPropagation()}>
-                <div className="soc-modal-header">
-                    <span className={`soc-verdict-badge ${socVerdictClass(result.verdict)}`}>
-                        <span className="soc-verdict-name">{VERDICT_LABELS[result.verdict] ?? result.verdict}</span>
-                    </span>
-                    <span className="soc-modal-title">
-                        Стрим #{result.stream_id} · результат #{result.id} · ревизия #{result.stream_revision} · {formatSocTime(result.created_at_unix)}
-                    </span>
-                    <Button mode="tertiary" className="soc-modal-close" onClick={onClose}>✕</Button>
+        <Modal visible dismissOnBackdrop size="large" onCancel={onClose} header={
+            <span className="soc-modal-header">
+                <span className={`soc-verdict-badge ${socVerdictClass(result.verdict)}`}>
+                    <span className="soc-verdict-name">{VERDICT_LABELS[result.verdict] ?? result.verdict}</span>
+                </span>
+                <span className="soc-modal-title">
+                    Стрим #{result.stream_id} · результат #{result.id} · ревизия #{result.stream_revision} · {formatSocTime(result.created_at_unix)}
+                </span>
+            </span>
+        }>
+            <div className="soc-modal-grid">
+                <div><b>Уверенность:</b> {Math.round(result.confidence * 100)}%</div>
+                <div><b>Тяжесть:</b> {result.severity} (0..3)</div>
+                <div><b>Модель:</b> {result.model} · prompt v{result.prompt_version}</div>
+                <div>
+                    <b>Токены:</b> {result.input_tokens ?? '?'} вход / {result.output_tokens ?? '?'} выход ·{' '}
+                    <b>Время:</b> {result.duration_ms != null ? `${result.duration_ms} мс` : '?'}
                 </div>
+            </div>
 
-                <div className="soc-modal-grid">
-                    <div><b>Уверенность:</b> {Math.round(result.confidence * 100)}%</div>
-                    <div><b>Тяжесть:</b> {result.severity} (0..3)</div>
-                    <div><b>Модель:</b> {result.model} · prompt v{result.prompt_version}</div>
-                    <div>
-                        <b>Токены:</b> {result.input_tokens ?? '?'} вход / {result.output_tokens ?? '?'} выход ·{' '}
-                        <b>Время:</b> {result.duration_ms != null ? `${result.duration_ms} мс` : '?'}
-                    </div>
-                </div>
+            <div className="soc-section">
+                <h5>Вывод</h5>
+                <p className="soc-summary">{result.summary}</p>
+            </div>
 
+            {result.evidence?.length > 0 && (
                 <div className="soc-section">
-                    <h5>Вывод</h5>
-                    <p className="soc-summary">{result.summary}</p>
+                    <h5>Доказательства ({result.evidence.length})</h5>
+                    {result.evidence.map((item, i) => {
+                        const href = evidenceHref(result);
+                        const idLabel = item.packet_id != null
+                            ? `пакет #${item.packet_id}`
+                            : item.message_id != null
+                                ? `HTTP-сообщение #${item.message_id}`
+                                : '?';
+                        return (
+                            <div key={i} className="soc-evidence-row">
+                                {href ? <a href={href}>{idLabel}</a> : <span>{idLabel}</span>}
+                                <span className="soc-evidence-explanation">{item.explanation}</span>
+                            </div>
+                        );
+                    })}
                 </div>
+            )}
 
-                {result.evidence?.length > 0 && (
-                    <div className="soc-section">
-                        <h5>Доказательства ({result.evidence.length})</h5>
-                        {result.evidence.map((item, i) => {
-                            const href = evidenceHref(result);
-                            const idLabel = item.packet_id != null
-                                ? `пакет #${item.packet_id}`
-                                : item.message_id != null
-                                    ? `HTTP-сообщение #${item.message_id}`
-                                    : '?';
-                            return (
-                                <div key={i} className="soc-evidence-row">
-                                    {href ? <a href={href}>{idLabel}</a> : <span>{idLabel}</span>}
-                                    <span className="soc-evidence-explanation">{item.explanation}</span>
-                                </div>
-                            );
-                        })}
-                    </div>
-                )}
-
-                {result.indicators?.length > 0 && (
-                    <div className="soc-section">
-                        <h5>Индикаторы</h5>
-                        <div className="soc-indicators">
-                            {result.indicators.map((ind, i) => (
-                                <span key={i} className="soc-indicator">{ind}</span>
-                            ))}
-                        </div>
-                    </div>
-                )}
-
+            {result.indicators?.length > 0 && (
                 <div className="soc-section">
-                    <h5>Рекомендация</h5>
-                    <p className="soc-action-note">
-                        Рекомендуемое действие (текст): <b>{result.recommended_action}</b>.
-                        Ничего не выполняется автоматически: блокировку или прокси
-                        включает только оператор вручную через UI агентов.
-                    </p>
+                    <h5>Индикаторы</h5>
+                    <div className="soc-indicators">
+                        {result.indicators.map((ind, i) => (
+                            <span key={i} className="soc-indicator">{ind}</span>
+                        ))}
+                    </div>
                 </div>
+            )}
 
-                <p className="soc-disclaimer">
-                    Вердикт SOC - информационный, генерируется локально задеплоенной
-                    моделью и не является гарантией. Unknown означает недостаточно
-                    данных, а не безопасность.
+            <div className="soc-section">
+                <h5>Рекомендация</h5>
+                <p className="soc-action-note">
+                    Рекомендуемое действие (текст): <b>{result.recommended_action}</b>.
+                    Ничего не выполняется автоматически: блокировку или прокси
+                    включает только оператор вручную через UI агентов.
                 </p>
             </div>
-        </div>
+
+            <p className="soc-disclaimer">
+                Вердикт SOC - информационный, генерируется локально задеплоенной
+                моделью и не является гарантией. Unknown означает недостаточно
+                данных, а не безопасность.
+            </p>
+        </Modal>
     );
 }

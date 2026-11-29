@@ -1,25 +1,17 @@
-import { useState } from "react";
-import "./ServiceCard.css"
+import type { MouseEventHandler } from 'react';
+import { Button } from '../Kuif/Button';
 
-export const ServiceCard = ({service, onTagClick}) => {
-    const [isActive, setActive] = useState(false);
+interface ServiceCardProps {
+    service: { id: string | number; name: string };
+    selected: boolean;
+    onTagClick: MouseEventHandler<HTMLElement>;
+}
 
-    let clickHandler = (e) => {
-        setActive((isActive) => !isActive);
-
-        // console.log("Changes active status in card ", e.tartget, " changed to:", isActive);
-        if(!isActive)
-        {
-            e.target.classList.add('service-choosen');
-        }
-        else {
-            e.target.classList.remove('service-choosen');
-        }
-        onTagClick(e);
-    };
+export function ServiceCard({ service, selected, onTagClick }: ServiceCardProps) {
     return (
-        <div className="service-card d-inline-block" onClick={clickHandler} data-service={service.id}>
+        <Button mode="secondary" size="small" className="service-card" data-service={service.id}
+            isPressed={selected} aria-pressed={selected} title={service.name} onClick={onTagClick}>
             {service.name}
-        </div>
+        </Button>
     );
-};
+}

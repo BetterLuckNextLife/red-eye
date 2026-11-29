@@ -1,6 +1,6 @@
+import { Modal } from '../Kuif/Modal';
 import { Button } from '../Kuif/Button';
 import { useState } from 'react';
-import './DiffView.css';
 
 interface Props {
     leftData: string; // base64
@@ -217,65 +217,61 @@ export default function DiffView({ leftData, rightData, leftLabel, rightLabel, o
         : hexDiff.filter(d => d.different).length;
 
     return (
-        <div className="diff-overlay" onClick={onClose}>
-            <div className="diff-modal" onClick={e => e.stopPropagation()}>
-                <div className="diff-header">
-                    <div className="diff-header-left">
-                        <h3>Сравнение пакетов</h3>
-                        <span className="diff-count">{diffCount} различий</span>
-                    </div>
-                    <div className="diff-header-right">
-                        <Button mode="secondary" className={`view-mode-btn ${mode === 'text' ? 'active' : ''}`}
-                            onClick={() => setMode('text')}>TXT</Button>
-                        <Button mode="secondary" className={`view-mode-btn ${mode === 'hex' ? 'active' : ''}`}
-                            onClick={() => setMode('hex')}>HEX</Button>
-                        <Button mode="tertiary" className="close-btn" onClick={onClose}>✕</Button>
-                    </div>
+        <Modal visible dismissOnBackdrop size="large" header="Сравнение пакетов" onCancel={onClose}>
+            <div className="diff-header">
+                <div className="diff-header-left">
+                    <span className="diff-count">Различий: {diffCount}</span>
                 </div>
-
-                <div className="diff-labels">
-                    <span className="diff-label">{leftLabel}</span>
-                    <span className="diff-label">{rightLabel}</span>
-                </div>
-
-                <div className="diff-body">
-                    {mode === 'text' ? (
-                        <div className="diff-text-panels">
-                            <pre className="diff-text-panel diff-left">
-                                {lineDiff.map((d, i) => (
-                                    <div key={i} className={`diff-line diff-${d.type}`}>
-                                        {d.type === 'added'
-                                            ? '\u00A0'
-                                            : d.type === 'changed' && d.leftTokens
-                                                ? d.leftTokens.map((t, j) => (
-                                                    <span key={j} className={t.changed ? 'diff-char-changed diff-char-removed' : ''}>{t.char}</span>
-                                                ))
-                                                : (d.left || '\u00A0')}
-                                    </div>
-                                ))}
-                            </pre>
-                            <pre className="diff-text-panel diff-right">
-                                {lineDiff.map((d, i) => (
-                                    <div key={i} className={`diff-line diff-${d.type}`}>
-                                        {d.type === 'removed'
-                                            ? '\u00A0'
-                                            : d.type === 'changed' && d.rightTokens
-                                                ? d.rightTokens.map((t, j) => (
-                                                    <span key={j} className={t.changed ? 'diff-char-changed diff-char-added' : ''}>{t.char}</span>
-                                                ))
-                                                : (d.right || '\u00A0')}
-                                    </div>
-                                ))}
-                            </pre>
-                        </div>
-                    ) : (
-                        <div className="diff-hex-panels">
-                            <pre className="diff-hex-panel">{renderHexSide(hexDiff, 'left')}</pre>
-                            <pre className="diff-hex-panel">{renderHexSide(hexDiff, 'right')}</pre>
-                        </div>
-                    )}
+                <div className="diff-header-right">
+                    <Button mode="secondary" className="view-mode-btn" isPressed={mode === 'text'}
+                        onClick={() => setMode('text')}>TXT</Button>
+                    <Button mode="secondary" className="view-mode-btn" isPressed={mode === 'hex'}
+                        onClick={() => setMode('hex')}>HEX</Button>
                 </div>
             </div>
-        </div>
+
+            <div className="diff-labels">
+                <span className="diff-label">{leftLabel}</span>
+                <span className="diff-label">{rightLabel}</span>
+            </div>
+
+            <div className="diff-body">
+                {mode === 'text' ? (
+                    <div className="diff-text-panels" style={{ gridTemplateRows: `repeat(${lineDiff.length || 1}, auto)` }}>
+                        <pre className="diff-text-panel diff-left">
+                            {lineDiff.map((d, i) => (
+                                <div key={i} className={`diff-line diff-${d.type}`}>
+                                    {d.type === 'added'
+                                        ? '\u00A0'
+                                        : d.type === 'changed' && d.leftTokens
+                                            ? d.leftTokens.map((t, j) => (
+                                                <span key={j} className={t.changed ? 'diff-char-changed diff-char-removed' : ''}>{t.char}</span>
+                                            ))
+                                            : (d.left || '\u00A0')}
+                                </div>
+                            ))}
+                        </pre>
+                        <pre className="diff-text-panel diff-right">
+                            {lineDiff.map((d, i) => (
+                                <div key={i} className={`diff-line diff-${d.type}`}>
+                                    {d.type === 'removed'
+                                        ? '\u00A0'
+                                        : d.type === 'changed' && d.rightTokens
+                                            ? d.rightTokens.map((t, j) => (
+                                                <span key={j} className={t.changed ? 'diff-char-changed diff-char-added' : ''}>{t.char}</span>
+                                            ))
+                                            : (d.right || '\u00A0')}
+                                </div>
+                            ))}
+                        </pre>
+                    </div>
+                ) : (
+                    <div className="diff-hex-panels">
+                        <pre className="diff-hex-panel">{renderHexSide(hexDiff, 'left')}</pre>
+                        <pre className="diff-hex-panel">{renderHexSide(hexDiff, 'right')}</pre>
+                    </div>
+                )}
+            </div>
+        </Modal>
     );
 }

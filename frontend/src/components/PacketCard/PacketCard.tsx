@@ -1,10 +1,10 @@
+import { ArrowDownMini, ArrowRightMini, FilterMinus, Search } from '@kaspersky/hexa-ui-icons/16';
 import { Button } from '../Kuif/Button';
 import { useState, useEffect, useMemo, memo } from 'react';
 import { createPortal } from 'react-dom';
 import { queryClient } from '../../lib/queryClient';
 import { apiFetch } from '../../lib/api';
 import { useHttpMessages } from '../../lib/useHttpMessages';
-import './PacketCard.css';
 
 type ViewMode = 'text' | 'hex' | 'python' | 'http' | 'grpc';
 
@@ -522,21 +522,11 @@ export const PacketCard = memo(function PacketCard({ direction, id, packet_data,
                             <span className="http-path">{httpData.path}</span>
                             {onHeaderSearch && httpData.path && (
                                 <Button mode="secondary" className="header-search-btn path-search" title={`Все запросы на ${httpData.path}`}
-                                    onClick={() => onHeaderSearch('_path', httpData.path!)}>
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                                    </svg>
-                                </Button>
+                                    onClick={() => onHeaderSearch('_path', httpData.path!)} size="small" iconBefore={<Search />} />
                             )}
                             {onHeaderExclude && httpData.path && (
                                 <Button mode="secondary" className="header-search-btn header-exclude-btn path-search" title={`Скрыть запросы на ${httpData.path}`}
-                                    onClick={() => onHeaderExclude('_path', httpData.path!)}>
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
-                                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
-                                        <line x1="1" y1="1" x2="23" y2="23"/>
-                                    </svg>
-                                </Button>
+                                    onClick={() => onHeaderExclude('_path', httpData.path!)} size="small" iconBefore={<FilterMinus />} />
                             )}
                             {' '}
                             <span className="http-ver">HTTP/{httpData.http_version}</span>
@@ -566,21 +556,11 @@ export const PacketCard = memo(function PacketCard({ direction, id, packet_data,
                                             <span className="h-value">{cValue}</span>
                                             {onHeaderSearch && (
                                                 <Button mode="secondary" className="header-search-btn" title={`Найти: cookie ${cName.trim()}`}
-                                                    onClick={() => onHeaderSearch('Cookie', `${cName.trim()}=${cValue}`)}>
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                                                    </svg>
-                                                </Button>
+                                                    onClick={() => onHeaderSearch('Cookie', `${cName.trim()}=${cValue}`)} size="small" iconBefore={<Search />} />
                                             )}
                                             {onHeaderExclude && (
                                                 <Button mode="secondary" className="header-search-btn header-exclude-btn" title={`Скрыть: cookie ${cName.trim()}`}
-                                                    onClick={() => onHeaderExclude('Cookie', `${cName.trim()}=${cValue}`)}>
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
-                                                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
-                                                        <line x1="1" y1="1" x2="23" y2="23"/>
-                                                    </svg>
-                                                </Button>
+                                                    onClick={() => onHeaderExclude('Cookie', `${cName.trim()}=${cValue}`)} size="small" iconBefore={<FilterMinus />} />
                                             )}
                                         </div>
                                     );
@@ -593,21 +573,11 @@ export const PacketCard = memo(function PacketCard({ direction, id, packet_data,
                                 <span className="h-value">{h.value}</span>
                                 {onHeaderSearch && (
                                     <Button mode="secondary" className="header-search-btn" title={`Найти: ${h.name}: ${h.value}`}
-                                        onClick={() => onHeaderSearch(h.name, h.value)}>
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                                        </svg>
-                                    </Button>
+                                        onClick={() => onHeaderSearch(h.name, h.value)} size="small" iconBefore={<Search />} />
                                 )}
                                 {onHeaderExclude && (
                                     <Button mode="secondary" className="header-search-btn header-exclude-btn" title={`Скрыть: ${h.name}: ${h.value}`}
-                                        onClick={() => onHeaderExclude(h.name, h.value)}>
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
-                                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
-                                            <line x1="1" y1="1" x2="23" y2="23"/>
-                                        </svg>
-                                    </Button>
+                                        onClick={() => onHeaderExclude(h.name, h.value)} size="small" iconBefore={<FilterMinus />} />
                                 )}
                             </div>
                         )];
@@ -637,26 +607,26 @@ export const PacketCard = memo(function PacketCard({ direction, id, packet_data,
             <div className="packet-header" onClick={() => setIsExpanded(prev => !prev)} style={{ cursor: 'pointer' }}>
                 <div className="view-mode-switcher">
                     <Button mode="secondary"
-                        className={`view-mode-btn ${viewMode === 'text' ? 'active' : ''}`}
+                        size="small" className="view-mode-btn" isPressed={viewMode === 'text'}
                         onClick={(e) => { e.stopPropagation(); setViewMode('text'); }}
                     >TXT</Button>
                     <Button mode="secondary"
-                        className={`view-mode-btn ${viewMode === 'hex' ? 'active' : ''}`}
+                        size="small" className="view-mode-btn" isPressed={viewMode === 'hex'}
                         onClick={(e) => { e.stopPropagation(); setViewMode('hex'); }}
                     >HEX</Button>
                     <Button mode="secondary"
-                        className={`view-mode-btn ${viewMode === 'python' ? 'active' : ''}`}
+                        size="small" className="view-mode-btn" isPressed={viewMode === 'python'}
                         onClick={(e) => { e.stopPropagation(); setViewMode('python'); }}
                     >PY</Button>
                     {isHttp && (
                         <Button mode="secondary"
-                            className={`view-mode-btn ${viewMode === 'http' ? 'active' : ''}`}
+                            size="small" className="view-mode-btn" isPressed={viewMode === 'http'}
                             onClick={(e) => { e.stopPropagation(); setViewMode('http'); }}
                         >HTTP</Button>
                     )}
                     {isGrpc && (
                         <Button mode="secondary"
-                            className={`view-mode-btn ${viewMode === 'grpc' ? 'active' : ''}`}
+                            size="small" className="view-mode-btn" isPressed={viewMode === 'grpc'}
                             onClick={(e) => { e.stopPropagation(); setViewMode('grpc'); }}
                         >GRPC</Button>
                     )}
@@ -671,7 +641,9 @@ export const PacketCard = memo(function PacketCard({ direction, id, packet_data,
                 {_merged_count && _merged_count > 1 && (
                     <span className="merged-badge">{_merged_count} пакетов</span>
                 )}
-                <span className="expand-indicator">{isExpanded ? '▼' : '▶'}</span>
+                <Button mode="tertiary" size="small" className="expand-indicator" aria-expanded={isExpanded}
+                    aria-label={isExpanded ? 'Свернуть пакет' : 'Развернуть пакет'}
+                    iconBefore={isExpanded ? <ArrowDownMini /> : <ArrowRightMini />} />
             </div>
 
             {!isExpanded && (
@@ -683,7 +655,7 @@ export const PacketCard = memo(function PacketCard({ direction, id, packet_data,
             {isExpanded && (
                 <div className="packet-content">
                     {viewMode === 'grpc' ? renderGrpcView() : viewMode === 'http' ? renderHttpView() : viewMode === 'hex' ? (
-                        <div className="packet-body monospace">
+                        <div className="packet-body monospace" role="region" aria-label="Байты пакета" tabIndex={0}>
                             <InteractiveHexDump bytes={bytes} onQuickBlock={onQuickBlock} />
                         </div>
                     ) : (
@@ -698,7 +670,7 @@ export const PacketCard = memo(function PacketCard({ direction, id, packet_data,
                         <div className="packet-btn-group">
                             <Button mode="tertiary" className="copy-btn" onClick={copy} title="Copy to clipboard">Copy</Button>
                             {onDiffSelect && (
-                                <Button mode="secondary" className={`diff-select-btn ${diffSelected ? 'selected' : ''}`}
+                                <Button mode="secondary" className="diff-select-btn" isPressed={!!diffSelected}
                                     onClick={() => onDiffSelect({ id, packet_data, direction })}
                                     title={diffSelected ? 'Выбран для сравнения' : 'Сравнить'}>
                                     Diff

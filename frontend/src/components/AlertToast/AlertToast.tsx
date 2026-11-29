@@ -1,9 +1,9 @@
+import { Cross, StatusWarningOutline } from '@kaspersky/hexa-ui-icons/16';
 import { Button } from '../Kuif/Button';
-import { useState, useEffect, useRef } from 'react';
+import { useCallback, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { subscribeWs } from '../../lib/wsBus';
 import { isAiVerdictEvent } from '../../lib/aiVerdict';
 import { isSocTriageEvent } from '../../lib/socTriage';
-import './AlertToast.css';
 
 interface AlertEvent {
     type: string;
@@ -20,9 +20,39 @@ interface Toast {
     timestamp: number;
 }
 
+function ToastItem({ toast, onDismiss, restoreFocus }: { toast: Toast; onDismiss: () => void; restoreFocus: (row: HTMLElement) => void }) {
+    const item = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const row = item.current;
+        return () => {
+            if (row?.contains(document.activeElement)) restoreFocus(row);
+        };
+    }, [restoreFocus]);
+
+    return (
+        <div className="alert-toast" ref={item}>
+            <StatusWarningOutline aria-hidden />
+            <a className="alert-toast-content" href={toast.link}>
+                <strong className="alert-toast-tag">{toast.tag_name}</strong>
+                <span className="alert-toast-detail">{toast.detail}</span>
+            </a>
+            <Button mode="tertiary" size="small" className="alert-toast-close" iconBefore={<Cross />}
+                aria-label="Закрыть уведомление" onClick={onDismiss} />
+        </div>
+    );
+}
+
 export default function AlertToast() {
     const [toasts, setToasts] = useState<Toast[]>([]);
     const nextId = useRef(0);
+    const returnTo = useRef<HTMLElement | null>(null);
+    const restoreFocus = useCallback((row: HTMLElement) => {
+        const adjacent = row.nextElementSibling ?? row.previousElementSibling;
+        const previous = returnTo.current;
+        const pageTarget = previous?.isConnected ? previous : document.getElementById('main-content');
+        const target = adjacent?.querySelector<HTMLButtonElement>('.alert-toast-close') ?? pageTarget;
+        target?.focus({ preventScroll: !adjacent });
+    }, []);
 
     const pushToast = (tag_name: string, detail: string, link: string) => {
         const toast: Toast = {
@@ -85,21 +115,16 @@ export default function AlertToast() {
         setToasts(prev => prev.filter(t => t.id !== id));
     };
 
-    if (toasts.length === 0) return null;
-
     return (
-        <div className="alert-toast-container">
+        <div className="alert-toast-container" aria-live="polite" aria-relevant="additions"
+            onFocusCapture={event => {
+                const from = event.relatedTarget;
+                if (!event.currentTarget.contains(from)) {
+                    returnTo.current = from instanceof HTMLElement && from !== document.body ? from : null;
+                }
+            }}>
             {toasts.map(t => (
-                <div key={t.id} className="alert-toast" onClick={() => {
-                    window.location.href = t.link;
-                }}>
-                    <div className="alert-toast-icon">!</div>
-                    <div className="alert-toast-content">
-                        <span className="alert-toast-tag">{t.tag_name}</span>
-                        <span className="alert-toast-detail">{t.detail}</span>
-                    </div>
-                    <Button mode="tertiary" className="alert-toast-close" onClick={(e) => { e.stopPropagation(); removeToast(t.id); }}>✕</Button>
-                </div>
+                <ToastItem key={t.id} toast={t} onDismiss={() => removeToast(t.id)} restoreFocus={restoreFocus} />
             ))}
         </div>
     );

@@ -1,10 +1,10 @@
-import { EmptyState } from '../../components/Kuif/Workspace';
+import { ArrowDownMini, Copy, Cross, Reload, Star, StatusInfoOutline } from '@kaspersky/hexa-ui-icons/16';
+import { EmptyState, LoadNotice, type LoadStatus } from '../../components/Kuif/Workspace';
 import { Transit } from '../../PagesProvider';
 import { Button } from '../../components/Kuif/Button';
 import { useCallback, CSSProperties } from "react";
-import './PacketsPage.css'
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import { List as VirtualList, useListRef } from 'react-window';
 import { StreamCard } from '../../components/StreamCard'
 import { ServiceCard } from '../../components/ServiceCard'
@@ -12,7 +12,6 @@ import { PacketCard } from '../../components/PacketCard';
 import { DiffView } from '../../components/DiffView';
 
 import { TimelineBar } from '../../components/TimelineBar/TimelineBar';
-import { NotImplemented } from '../../components/NotImplemented';
 import { apiFetch, copyText, setStreamFavorite, FavoriteCapacityError } from '../../lib/api';
 import { formatBytes } from '../../lib/favoriteRetention';
 import { shq, pyStr } from '../../lib/exportEscaping';
@@ -42,11 +41,11 @@ const stripCidr = (ip?: unknown): string => String(ip ?? '').replace(/\/\d+$/, '
 // index/style/ariaAttributes are injected by react-window at render time;
 // they must NOT be part of the rowProps object the library type-checks, so
 // they are declared optional here.
-function StreamRow({ index = 0, style, streams, selectedStreamIds, handleStreamClick, handleFavoriteToggle, addHeaderFilter, tagColors }: StreamRowProps & { index?: number; style?: CSSProperties; ariaAttributes?: object }) {
+function StreamRow({ index = 0, style, ariaAttributes, streams, selectedStreamIds, handleStreamClick, handleFavoriteToggle, addHeaderFilter, tagColors }: StreamRowProps & { index?: number; style?: CSSProperties; ariaAttributes?: object }) {
     const stream = streams[index];
     if (!stream) return null;
     return (
-        <div style={style} className="stream-row">
+        <div {...ariaAttributes} style={style} className="stream-row" data-row-key={String(stream.id)}>
             <StreamCard
                 streamObj={stream}
                 selected={selectedStreamIds.includes(stream.id)}
@@ -96,12 +95,12 @@ interface PacketRowProps {
 // by array index (see useStableRowHeight).
 const packetRowKey = (packet: any): string => `${packet._stream_id ?? packet.stream_id}:${packet.id}`;
 
-const PacketRow = ({ index = 0, style, packets, isMultiSelect, selectedStreamL7, diffLeft, addHeaderFilter, onHeaderExclude, onQuickBlock, onDiffSelect }: PacketRowProps & { index?: number; style?: CSSProperties; ariaAttributes?: object }) => {
+const PacketRow = ({ index = 0, style, ariaAttributes, packets, isMultiSelect, selectedStreamL7, diffLeft, addHeaderFilter, onHeaderExclude, onQuickBlock, onDiffSelect }: PacketRowProps & { index?: number; style?: CSSProperties; ariaAttributes?: object }) => {
     const packet = packets[index];
     if (!packet) return null;
     const rowKey = packetRowKey(packet);
     return (
-        <div style={style} data-row-key={rowKey}>
+        <div {...ariaAttributes} style={style} className="packet-row" data-row-key={rowKey}>
             <PacketCard
                 key={rowKey}
                 {...packet}
@@ -122,8 +121,8 @@ export function PacketsPage() {
     const [servicesArray, setServices] = useState([]);
     const [tagsArray, setTags] = useState([]);
     const [tagColors, setTagColors] = useState({});
-    const [servicesLoaded, setServicesLoaded] = useState(false);
-    const [tagsLoaded, setTagsLoaded] = useState(false);
+    const [servicesStatus, setServicesStatus] = useState<LoadStatus | 'idle'>('idle');
+    const [tagsStatus, setTagsStatus] = useState<LoadStatus | 'idle'>('idle');
     const [usedTags, setUsedTags] = useState([]);
     const [usedServices, setUsedServices] = useState([]);
     const [filterMode, setFilterMode] = useState<'and' | 'or'>('and');
@@ -222,23 +221,29 @@ export function PacketsPage() {
     }, [queryClient, acceptNew, selectedStreamIds, loadMultipleStreams]);
 
     const getServices = async () => {
-        if (servicesLoaded) return;
-        setServicesLoaded(true);
-        const data = await apiFetch<any[]>("/api/service");
-        if (data) setServices(Object.values(data));
+        if (servicesStatus !== 'idle') return;
+        setServicesStatus('pending');
+        try {
+            const data = await apiFetch<any[]>('/api/service');
+            if (data) setServices(Object.values(data));
+            setServicesStatus('success');
+        } catch {
+            setServicesStatus('error');
+        }
     };
     const getTags = async () => {
-        if (tagsLoaded) return;
-        setTagsLoaded(true);
-        const data = await apiFetch<any[]>("/api/tag/names");
-        if (data) {
-            const tagsData = Object.values(data) as any[];
-            setTags(tagsData as any);
-            const colorMap = {};
-            tagsData.forEach((tag: any) => {
-                colorMap[tag.name] = tag.color;
-            });
-            setTagColors(colorMap);
+        if (tagsStatus !== 'idle') return;
+        setTagsStatus('pending');
+        try {
+            const data = await apiFetch<any[]>('/api/tag/names');
+            if (data) {
+                const tags = Object.values(data);
+                setTags(tags);
+                setTagColors(Object.fromEntries(tags.map(tag => [tag.name, tag.color])));
+            }
+            setTagsStatus('success');
+        } catch {
+            setTagsStatus('error');
         }
     };
 
@@ -246,8 +251,8 @@ export function PacketsPage() {
     const pageBootRef = useRef(false);
     useEffect(() => {
         if (isRedEyeActive) return;
-        if (!servicesLoaded) getServices();
-        if (!tagsLoaded) getTags();
+        if (servicesStatus === 'idle') getServices();
+        if (tagsStatus === 'idle') getTags();
 
         if (!pageBootRef.current) {
             pageBootRef.current = true;
@@ -270,7 +275,7 @@ export function PacketsPage() {
                 runHeaderSearch(filters, scope);
             }
         }
-    }, [isRedEyeActive, servicesLoaded, tagsLoaded]);
+    }, [isRedEyeActive, servicesStatus, tagsStatus]);
 
     // When header search is active, load matching streams individually
     const [headerFilteredStreams, setHeaderFilteredStreams] = useState<any[]>([]);
@@ -528,6 +533,12 @@ export function PacketsPage() {
     // Heights are cached by stable packet identity (stream_id:packet_id), not by
     // array index: switching streams or re-merging must not leak the previous
     // list's heights onto new cards (they rendered wrong and jumped).
+    const streamRowHeight = useStableRowHeight({ defaultRowHeight: 96, items: filteredStreams, getKey: stream => String(stream.id) });
+    const packetsLoading = useIsFetching({
+        queryKey: ['packets'],
+        predicate: query => selectedStreamIds.includes(Number(query.queryKey[1])),
+    }) > 0;
+    const packetsFailed = selectedStreamIds.some(id => queryClient.getQueryState(['packets', id])?.status === 'error');
     const packetRowHeight = useStableRowHeight({ defaultRowHeight: 120, items: mergedPackets, getKey: packetRowKey });
 
     // Streams list imperative handle: scroll to top when the user accepts
@@ -770,7 +781,7 @@ export function PacketsPage() {
     };
 
     const handleTagClick = (e) => {
-        const tagName = e.target.dataset.service;
+        const tagName = e.currentTarget.dataset.service;
         const isAlt = e.altKey;
         setUsedTags(prev => {
             if (prev.includes(tagName)) {
@@ -785,7 +796,7 @@ export function PacketsPage() {
         });
     };
     const handleServiceClick = (e) => {
-        const serviceName = e.target.dataset.service;
+        const serviceName = e.currentTarget.dataset.service;
         const isAlt = e.altKey;
         setUsedServices(prev => {
             if (prev.includes(serviceName)) {
@@ -802,72 +813,81 @@ export function PacketsPage() {
 
     return (
         <div className="packetsPage">
-            <div className="filterTape">
-                <div className="pane-heading"><span className="pane-step">1</span><div><h2>Filter traffic</h2><p>Narrow by service or tag</p></div></div>
-                <div className="filter-buttons-row">
-                    <Button mode="secondary"
-                      className={`filter-action-btn ${showFavoritesOnly ? 'filter-action-btn--active' : ''}`}
-                      onClick={() => setShowFavoritesOnly(prev => !prev)}
-                    >
-                      ★ Избранные
-                    </Button>
-                    <Button mode="tertiary" className="filter-action-btn" onClick={() => {
-                        // Full reset: filters, favorites, time range AND the
-                        // header/path search — leaving the latter behind made
-                        // the button look broken ("reset doesn't reset").
-                        clearStreams();
-                        setUsedTags([]); setUsedServices([]); setFilterMode('and'); setShowFavoritesOnly(false);
-                        clearTimeSelection();
-                        setHeaderFilters([]); setHeaderSearchResults(null); setHeaderExcludeIds(new Set());
-                        setScopedFilter(null);
-                    }}>
-                        Сброс
-                    </Button>
-                </div>
-                {(usedTags.length > 0 || usedServices.length > 0) && (
-                    <div className={`filter-mode-badge ${filterMode === 'or' ? 'filter-mode-or' : 'filter-mode-and'}`}>
-                        {filterMode === 'or' ? 'OR' : 'AND'}
+            <nav className="packet-jumps" aria-label="Разделы трафика">
+                {[['filters', 'Фильтры'], ['streams', 'Потоки'], ['inspector', 'Пакеты']].map(([id, label]) => (
+                    <Button key={id} mode="tertiary" size="small" onClick={() => {
+                        const heading = document.getElementById('heading-' + id);
+                        heading?.focus({ preventScroll: true });
+                        heading?.closest('section')?.scrollIntoView({ block: 'start' });
+                    }}>{label}</Button>
+                ))}
+            </nav>
+            <section className="filterTape" aria-labelledby="heading-filters">
+                <div className="traffic-toolbar">
+                    <h2 id="heading-filters" tabIndex={-1}>Фильтры трафика</h2>
+                    <div className="filter-buttons-row">
+                        <Button mode="secondary"
+                          iconBefore={<Star />} aria-pressed={showFavoritesOnly}
+                          className={`filter-action-btn ${showFavoritesOnly ? 'filter-action-btn--active' : ''}`}
+                          onClick={() => setShowFavoritesOnly(prev => !prev)}
+                        >
+                          Избранные
+                        </Button>
+                        <Button mode="tertiary" className="filter-action-btn" onClick={() => {
+                            // Full reset: filters, favorites, time range AND the
+                            // header/path search — leaving the latter behind made
+                            // the button look broken ("reset doesn't reset").
+                            clearStreams();
+                            setUsedTags([]); setUsedServices([]); setFilterMode('and'); setShowFavoritesOnly(false);
+                            clearTimeSelection();
+                            setHeaderFilters([]); setHeaderSearchResults(null); setHeaderExcludeIds(new Set());
+                            setScopedFilter(null);
+                        }}>
+                            Сброс
+                        </Button>
                     </div>
-                )}
-                <h3 className="filter-section-heading">Tags</h3>
-                {tagsArray.length === 0 && <p className="filter-hint">Tags appear when a detection rule matches traffic.</p>}
-                <div className={`tag-filter d-inline-block${filterMode === 'or' ? ' filter-or-mode' : ''}`}>
-                    {tagsArray.map((service) => {
-                        return < ServiceCard key={service.id} service={service} onTagClick={handleTagClick}/>
-                    })}
+                    {(usedTags.length > 0 || usedServices.length > 0) && (
+                        <div className={`filter-mode-badge ${filterMode === 'or' ? 'filter-mode-or' : 'filter-mode-and'}`}>
+                            {filterMode === 'or' ? 'OR' : 'AND'}
+                        </div>
+                    )}
+                    <div className="packets-live-strip">
+                        <Button mode="tertiary"
+                            aria-pressed={liveEnabled} className={`merge-toggle-btn ${liveEnabled ? 'active' : ''}`}
+                            onClick={() => setLiveEnabled(prev => !prev)}
+                            title={liveEnabled ? 'Автообновление включено: стримы и пакеты обновляются пачками' : 'Автообновление выключено — нажмите Update, чтобы применить накопленное'}
+                        >
+                            Live
+                        </Button>
+                        <Button mode="secondary" iconBefore={<Reload />} className="toolbar-btn" onClick={handleManualUpdate} title="Обновить вручную (применить накопленное)">
+                            Обновить
+                            {!liveEnabled && newStreamsCount > 0 && (
+                                <span className="live-strip-badge">{newStreamsCount}</span>
+                            )}
+                        </Button>
                     </div>
-                <h3 className="filter-section-heading">Services</h3>
-                {servicesArray.length === 0 && <p className="filter-hint">No services available. <Transit to="/settings">Configure services</Transit></p>}
-                <div className={`service-filter d-inline-block${filterMode === 'or' ? ' filter-or-mode' : ''}`}>
-                    {servicesArray.map((service) => {
-                        return < ServiceCard key={service.id} service={service} onTagClick={handleServiceClick}/>
-                    })}
                 </div>
-            </div>
-            <div className="streams-wrapper">
-                <div className="pane-heading"><span className="pane-step">2</span><div><h2>Streams</h2><p>Select a connection to inspect</p></div></div>
-                <TimelineBar
-                    onSelect={(start, end) => { setStartTime(Math.floor(start)); setEndTime(Math.ceil(end)); }}
-                    onClear={clearTimeSelection}
-                    clearRef={timelineClearRef}
-                />
-                {/* Live controls: between the histogram and the streams list.
-                    Live = batched auto-follow; Update applies what piled up
-                    while Live was off (badge shows how much). */}
-                <div className="packets-live-strip">
-                    <Button mode="tertiary"
-                        className={`merge-toggle-btn ${liveEnabled ? 'active' : ''}`}
-                        onClick={() => setLiveEnabled(prev => !prev)}
-                        title={liveEnabled ? 'Автообновление включено: стримы и пакеты обновляются пачками' : 'Автообновление выключено — нажмите Update, чтобы применить накопленное'}
-                    >
-                        {liveEnabled ? '● Live' : '○ Live'}
-                    </Button>
-                    <Button mode="secondary" className="toolbar-btn" onClick={handleManualUpdate} title="Обновить вручную (применить накопленное)">
-                        ⟳ Update
-                        {!liveEnabled && newStreamsCount > 0 && (
-                            <span className="live-strip-badge">{newStreamsCount}</span>
-                        )}
-                    </Button>
+                <div className="traffic-filter-groups">
+                    <div className="traffic-filter-group">
+                        <h3 className="filter-section-heading">Теги</h3>
+                        <LoadNotice status={tagsStatus === 'idle' ? 'pending' : tagsStatus}>{tagsStatus === 'error' ? 'Не удалось загрузить теги.' : 'Загрузка тегов…'}</LoadNotice>
+                        {tagsStatus === 'success' && tagsArray.length === 0 && <p className="filter-hint">Теги появятся при срабатывании правил.</p>}
+                        <div className={`tag-filter d-inline-block${filterMode === 'or' ? ' filter-or-mode' : ''}`}>
+                            {tagsArray.map((service) => {
+                                return <ServiceCard key={service.id} service={service} selected={usedTags.includes(String(service.id))} onTagClick={handleTagClick} />;
+                            })}
+                        </div>
+                    </div>
+                    <div className="traffic-filter-group">
+                        <h3 className="filter-section-heading">Сервисы</h3>
+                        <LoadNotice status={servicesStatus === 'idle' ? 'pending' : servicesStatus}>{servicesStatus === 'error' ? 'Не удалось загрузить сервисы.' : 'Загрузка сервисов…'}</LoadNotice>
+                        {servicesStatus === 'success' && servicesArray.length === 0 && <p className="filter-hint">Нет доступных сервисов. <Transit to="/settings">Настроить сервисы</Transit></p>}
+                        <div className={`service-filter d-inline-block${filterMode === 'or' ? ' filter-or-mode' : ''}`}>
+                            {servicesArray.map((service) => {
+                                return <ServiceCard key={service.id} service={service} selected={usedServices.includes(String(service.id))} onTagClick={handleServiceClick} />;
+                            })}
+                        </div>
+                    </div>
                 </div>
                 {/* Filter indicator — above scroll area */}
                 {(usedTags.length > 0 || usedServices.length > 0 || headerFilters.length > 0 || startTime != null || showFavoritesOnly) && (
@@ -876,7 +896,7 @@ export function PacketsPage() {
                         {startTime != null && (
                             <div style={{ color: 'var(--re-text-secondary)', fontSize: '11px', marginTop: '4px' }}>
                                 {new Date(startTime * 1000).toLocaleTimeString()} — {new Date(endTime! * 1000).toLocaleTimeString()}
-                                <Button mode="secondary" onClick={clearTimeSelection} style={{ cursor: 'pointer', marginLeft: '6px' }}>✕</Button>
+                                <Button mode="tertiary" size="small" aria-label="Сбросить интервал" iconBefore={<Cross />} onClick={clearTimeSelection} />
                             </div>
                         )}
                         {headerFilters.length > 0 && (
@@ -884,7 +904,7 @@ export function PacketsPage() {
                                 {headerFilters.map((f, i) => (
                                     <span key={i} className="filter-indicator-chip" style={f.exclude ? { borderColor: 'var(--re-text-dim)' } : undefined}>
                                         {f.exclude ? '⊘ ' : ''}{f.name}: {f.value.length > 25 ? f.value.slice(0, 25) + '...' : f.value}
-                                        <Button mode="secondary" onClick={() => removeHeaderFilter(i)}>✕</Button>
+                                        <Button mode="tertiary" size="small" aria-label={`Снять фильтр ${f.name}`} iconBefore={<Cross />} onClick={() => removeHeaderFilter(i)} />
                                     </span>
                                 ))}
                             </div>
@@ -904,6 +924,14 @@ export function PacketsPage() {
                         )}
                     </div>
                 )}
+                <TimelineBar
+                    onSelect={(start, end) => { setStartTime(Math.floor(start)); setEndTime(Math.ceil(end)); }}
+                    onClear={clearTimeSelection}
+                    clearRef={timelineClearRef}
+                />
+            </section>
+            <section className="streams-wrapper" aria-labelledby="heading-streams">
+                <div className="pane-heading"><div><h2 id="heading-streams" tabIndex={-1}>Потоки</h2><p>Выберите соединение для просмотра</p></div></div>
                 {/* No «⏸ N новых» plaque: with Live ON the 5s batch applies
                     pending streams gently (when the list is at top); with
                     Live OFF the same count lives on the Update badge. */}
@@ -912,7 +940,7 @@ export function PacketsPage() {
                         <VirtualList
                             rowComponent={StreamRow}
                             rowCount={filteredStreams.length}
-                            rowHeight={80}
+                            rowHeight={streamRowHeight}
                             rowProps={streamRowProps}
                             onRowsRendered={handleStreamsRowsRendered}
                             defaultHeight={400}
@@ -920,39 +948,43 @@ export function PacketsPage() {
                         />
                     ) : null}
                     {isLoadingMore && (
-                        <div style={{ padding: '20px', textAlign: 'center', color: '#ccc' }}>
-                            Загрузка...
-                        </div>
+                        <LoadNotice status="pending">Загрузка потоков…</LoadNotice>
                     )}
                     {!hasMoreStreams && filteredStreams.length > 0 && !headerSearchResults && (
-                        <div style={{ padding: '20px', textAlign: 'center', color: '#888' }}>
+                        <div className="list-footnote">
                             Все стримы загружены
                         </div>
                     )}
                     {!isLoadingMore && filteredStreams.length === 0 && (
-                        <EmptyState title={streamsError ? "Could not load streams" : "No streams to display"} description={streamsError ? "Check the connection and use Update to try again." : "Adjust the time range or reset filters. If you have just started, connect an agent and configure its services."} />
+                        <EmptyState title={streamsError ? "Не удалось загрузить потоки" : "Нет потоков"} description={streamsError ? "Проверьте соединение и нажмите «Обновить»." : "Измените интервал времени или сбросьте фильтры."} />
                     )}
                 </div>{/* streams */}
-            </div>{/* streams-wrapper */}
-            <div className="packetData">
-                <div className="pane-heading"><span className="pane-step">3</span><div><h2>Packet inspector</h2><p>Payload, protocol and stream details</p></div></div>
-                {selectedStreamIds.length === 0 && <EmptyState title="Select a stream" description="Choose a connection from the middle pane to inspect its packets, search the payload, or export traffic." />}
+            </section>{/* streams-wrapper */}
+            <section className="packetData" aria-labelledby="heading-inspector">
+                <div className="pane-heading"><div><h2 id="heading-inspector" tabIndex={-1}>Пакеты</h2><p>{selectedStreamIds.length === 1 && packetData.length ? 'JEV и SOC Triage пока недоступны.' : 'Содержимое и параметры потока'}</p></div></div>
+                {selectedStreamIds.length === 0 && <EmptyState title="Выберите поток" description="Здесь появятся пакеты выбранного соединения." />}
+                {selectedStreamIds.length > 0 && packetsFailed && <LoadNotice status="error">Не удалось загрузить пакеты. Повторите обновление.</LoadNotice>}
+                {selectedStreamIds.length > 0 && packetData.length === 0 && (
+                    packetsLoading ? <LoadNotice status="pending">Загрузка пакетов…</LoadNotice>
+                        : !packetsFailed && <EmptyState title="Пакетов нет" description="В выбранном потоке пока нет пакетов." />
+                )}
                 {packetData.length > 0 && (
-                    <div className="packet-toolbar">
+                    <div className="packet-toolbar" onKeyDown={event => {
+                        if (event.key !== 'Escape') return;
+                        const disclosure = (event.target as HTMLElement).closest('.export-dropdown, .stream-info-wrap');
+                        if (!disclosure) return;
+                        setStreamInfoOpen(false);
+                        setExportMenuOpen(false);
+                        disclosure.querySelector('button')?.focus();
+                    }}>
                         <div className="toolbar-left">
-                            {selectedStreamIds.length === 1 && (
-                                <NotImplemented label="JEV" />
-                            )}
-                            {selectedStreamIds.length === 1 && (
-                                <NotImplemented label="SOC Triage" />
-                            )}
                             <div className="stream-info-wrap">
                                 <Button mode="secondary"
                                     className="toolbar-btn"
-                                    onClick={() => setStreamInfoOpen(v => !v)}
+                                    iconBefore={<StatusInfoOutline />} aria-expanded={streamInfoOpen} onClick={() => setStreamInfoOpen(v => !v)}
                                     title="Информация о выбранных стримах (src/dst, порт сервиса)"
                                 >
-                                    ⓘ Info
+                                    Сведения
                                 </Button>
                                 {streamInfoOpen && (
                                     <>
@@ -980,7 +1012,7 @@ export function PacketsPage() {
                             )}
                             <Button mode="tertiary"
                                 className={`merge-toggle-btn ${shouldMerge ? 'active' : ''}`}
-                                onClick={() => setMergeOverride(shouldMerge ? false : true)}
+                                isPressed={shouldMerge} onClick={() => setMergeOverride(shouldMerge ? false : true)}
                                 title={shouldMerge ? 'Показать отдельные TCP-сегменты' : 'Склеить соседние пакеты'}
                             >
                                 {shouldMerge ? 'Склейка вкл' : 'Склейка выкл'}
@@ -996,15 +1028,15 @@ export function PacketsPage() {
                                     onClick={bulkUnstarSelected}
                                     title="Снять избранное со всех выбранных (сохранённые копии удаляются фоном)"
                                 >
-                                    ✩ Снять избранное ({selectedStreamIds.length})
+                                    Снять избранное ({selectedStreamIds.length})
                                 </Button>
                             )}
                             <Button mode="secondary"
                                 className="toolbar-btn"
-                                onClick={shareStream}
+                                iconBefore={<Copy />} onClick={shareStream}
                                 title="Скопировать ссылку на выбранные стримы (MCP get_selected_streams)"
                             >
-                                {shareCopied ? '✓ Скопировано' : 'Share'}
+                                {shareCopied ? 'Скопировано' : 'Ссылка'}
                             </Button>
                             {shareNote && (
                                 <span style={{ fontSize: '11px', color: 'var(--re-text-secondary)', marginRight: '4px' }}>
@@ -1012,8 +1044,8 @@ export function PacketsPage() {
                                 </span>
                             )}
                             <div className="export-dropdown">
-                                <Button mode="secondary" className="toolbar-btn" onClick={() => setExportMenuOpen(!exportMenuOpen)}>
-                                    Export ▾
+                                <Button mode="secondary" className="toolbar-btn" iconAfter={<ArrowDownMini />} aria-expanded={exportMenuOpen} onClick={() => setExportMenuOpen(!exportMenuOpen)}>
+                                    Экспорт
                                 </Button>
                                 {exportMenuOpen && (
                                     <div className="export-menu">
@@ -1048,7 +1080,7 @@ export function PacketsPage() {
                         />
                     )}
                 </div>
-            </div>
+            </section>
 
             {diffOpen && diffLeft && diffRight && (
                 <DiffView

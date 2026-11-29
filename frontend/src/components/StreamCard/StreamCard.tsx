@@ -1,5 +1,5 @@
+import { Cross, FavoriteSolid, Star } from '@kaspersky/hexa-ui-icons/16';
 import { Button } from '../Kuif/Button';
-import "./StreamCard.css"
 import { memo } from 'react';
 import moment from 'moment';
 import { StreamSign } from "../StreamSign"
@@ -21,14 +21,7 @@ export const StreamCard = memo(function StreamCard({ streamObj, selected, onStre
     const badge = retentionBadge(isFavorite, streamObj.retention_state, streamObj.archive_error);
     const segmentIndex = Number(streamObj.segment_index ?? 1);
     const continuationOf = streamObj.continuation_of ?? null;
-    const clickHandler = (event) => {
-        let e = event.target;
-        while(!e.dataset.streamid)
-        {
-            e = e.parentElement;
-        }
-        onStreamClick(e.dataset.streamid, event);
-    }
+    const clickHandler = (event) => onStreamClick(String(streamObj.id), event);
 
     const handleFavoriteClick = (event) => {
         event.stopPropagation();
@@ -73,18 +66,16 @@ export const StreamCard = memo(function StreamCard({ streamObj, selected, onStre
     };
 
     return (
-        <div className={`stream-card d-flex jc-sb${selected ? ' stream-card--selected' : ''}`} onClick={clickHandler} data-streamid={streamObj.id}>
-            <div className="row">
-                <Button mode="secondary"
-                    className={`favorite-btn ${isFavorite ? 'favorite-btn--active' : ''}`}
-                    aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-                    onClick={handleFavoriteClick}
-                >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                    </svg>
-                </Button>
-                <p>
+        <div className={`stream-card${selected ? ' stream-card--selected' : ''}`} onClick={clickHandler} data-streamid={streamObj.id}>
+            <div className="stream-card-heading">
+                <button type="button" className="stream-open" aria-pressed={!!selected} title={streamObj.service_name}>
+                    {streamObj.service_name || 'Поток'} <span>#{streamObj.id}</span>
+                </button>
+                <Button mode="tertiary" size="small" className="favorite-btn" isPressed={isFavorite}
+                    aria-pressed={isFavorite} aria-label={isFavorite ? 'Удалить из избранного' : 'В избранное'}
+                    iconBefore={isFavorite ? <FavoriteSolid /> : <Star />} onClick={handleFavoriteClick} />
+            </div>
+            <div className="stream-tags">
                     <StreamSign incoming={streamObj.incoming} containsFlag={containsFlag} />
                     {(() => {
                         // Aggregate tag counts
@@ -96,28 +87,25 @@ export const StreamCard = memo(function StreamCard({ streamObj, selected, onStre
                                 <span
                                     key={tagName}
                                     className="tag noselect"
-                                    style={{
-                                        color: 'white',
-                                        textShadow: `0 0 5px ${tagColor}, 0 0 5px ${tagColor}, 0 0 5px ${tagColor}`
-                                    }}
+                                    style={{ borderInlineStartColor: tagColor }}
+                                    title={tagName}
                                 >
                                     {tagName}{count > 1 ? ` ×${count}` : ''}
                                 </span>
                             );
                         });
                     })()}
-                </p>
             </div>
-            <div className="info-block column">
+            <div className="stream-details">
                 {streamObj.dst_ip && (
                     <span className="stream-ip-group">
-                        <span className="stream-ip" onClick={(e) => { e.stopPropagation(); onIpFilter?.(streamObj.dst_ip); }}
+                        <button type="button" className="stream-ip" onClick={(e) => { e.stopPropagation(); onIpFilter?.(streamObj.dst_ip); }}
                             title={`Фильтр по IP`}>
                             {streamObj.dst_ip}
-                        </span>
+                        </button>
                         {onIpBan && (
-                            <Button mode="secondary" className="ip-ban-btn" onClick={(e) => { e.stopPropagation(); onIpBan(streamObj.dst_ip); }}
-                                title={`Забанить ${streamObj.dst_ip}`}>✕</Button>
+                            <Button mode="tertiary" size="small" className="ip-ban-btn" iconBefore={<Cross />} onClick={(e) => { e.stopPropagation(); onIpBan(streamObj.dst_ip); }}
+                                aria-label={`Забанить ${streamObj.dst_ip}`} title={`Забанить ${streamObj.dst_ip}`} />
                         )}
                     </span>
                 )}

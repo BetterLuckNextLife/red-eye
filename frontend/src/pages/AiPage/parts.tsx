@@ -1,6 +1,5 @@
 import { Button } from '../../components/Kuif/Button';
-import { Select } from '@kaspersky/hexa-ui/select';
-import { TextInput } from '../../components/Kuif/Inputs';
+import { Select, TextInput } from '../../components/Kuif/Inputs';
 import { Fragment, ReactNode, useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { BYTE_UNITS, type ByteUnit } from '../../lib/byteUnits';
 import type { StateView } from '../../lib/aiStatus';
@@ -45,10 +44,10 @@ export function Facts({ items }: { items: Fact[] }) {
     );
 }
 
-export function FeedbackLine({ feedback }: { feedback: SettingForm['feedback'] }) {
+export function FeedbackLine({ feedback, id }: { feedback: SettingForm['feedback']; id?: string }) {
     if (!feedback) return null;
     return (
-        <p className={`ai-feedback ai-feedback--${feedback.kind}`} role={feedback.kind === 'error' ? 'alert' : 'status'}>
+        <p id={id} className={`ai-feedback ai-feedback--${feedback.kind}`} role={feedback.kind === 'error' ? 'alert' : 'status'}>
             {feedback.text}
         </p>
     );

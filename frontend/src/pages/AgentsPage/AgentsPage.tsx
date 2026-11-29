@@ -1,11 +1,10 @@
-import { PageHeading, EmptyState } from '../../components/Kuif/Workspace';
+import { Cross } from '@kaspersky/hexa-ui-icons/16';
+import { PageHeading, EmptyState, LoadNotice, type LoadStatus } from '../../components/Kuif/Workspace';
 import { Modal } from '../../components/Kuif/Modal';
 import { Button } from '../../components/Kuif/Button';
-import { Select } from '@kaspersky/hexa-ui/select';
-import { TextInput } from '../../components/Kuif/Inputs';
+import { Select, TextInput } from '../../components/Kuif/Inputs';
 import { useState, useEffect } from 'react';
 import { copyText } from '../../lib/api';
-import './AgentsPage.css';
 
 interface NftRedirect {
   protocol: string;
@@ -109,6 +108,7 @@ function formatUptime(secs: number): string {
 }
 
 export default function AgentsPage() {
+  const [agentStatus, setAgentStatus] = useState<LoadStatus>('pending');
   const [agents, setAgents] = useState<Agent[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -123,12 +123,6 @@ export default function AgentsPage() {
 
   const [replayModal, setReplayModal] = useState(false);
   const [replayForm, setReplayForm] = useState<ReplayForm>(defaultReplay);
-
-  // Sniffer config state — previously missing entirely, which made the
-  // "Настроить" button throw a ReferenceError at runtime. The modal UI that
-  // will read these values is not implemented yet; only the setters are used.
-  const [, setSnifferModal] = useState(false);
-  const [, setSnifferPorts] = useState('');
 
   const [services, setServices] = useState<Service[]>([]);
   const [boundServices, setBoundServices] = useState<number[]>([]);
@@ -216,12 +210,14 @@ export default function AgentsPage() {
   const fetchAgents = async (): Promise<Agent[]> => {
     try {
       const r = await fetch('/api/agent');
-      if (!r.ok) return [];
+      if (!r.ok) { setAgentStatus('error'); return []; }
       const data = await r.json();
       const list = Array.isArray(data) ? data : Object.values(data);
       setAgents(list);
+      setAgentStatus('success');
       return list;
     } catch {
+      setAgentStatus('error');
       return [];
     }
   };
@@ -455,21 +451,19 @@ export default function AgentsPage() {
     setTimeout(() => setInstallCopied(null), 2000);
   };
 
-  // Sniffer config is applied via the (not yet implemented) sniffer modal;
-  // when it lands it should build on setSnifferPorts above.
-
   return (
     <div className="AgentsPage">
-      <PageHeading title="Agents" description="Connect a collector, then select it to inspect traffic capture and manage its configuration." action={<Button mode="primary" onClick={openInstallModal}>Подключить агента</Button>} />
+      <PageHeading title="Агенты" description="Состояние и конфигурация подключённых агентов." action={<Button mode="primary" onClick={openInstallModal}>Подключить агента</Button>} />
       <div className="agents-columns">
         {/* Column 1: Agent List */}
         <div className="agents-column">
           <div className="column-header">
             <h2>Агенты</h2>
-            <span className="agent-count">{agents.filter(a => a.online).length}/{agents.length}</span>
+            <span className="agent-count">{agentStatus === 'success' || agents.length ? `${agents.filter(a => a.online).length}/${agents.length}` : '—'}</span>
 
           </div>
           <div className="items-list">
+            <LoadNotice status={agentStatus}>{agentStatus === 'error' ? 'Не удалось загрузить агентов.' : 'Загрузка агентов…'}</LoadNotice>
             {agents.map(agent => (
               <div
                 key={agent.agent_id}
@@ -479,7 +473,7 @@ export default function AgentsPage() {
                 onClick={() => { setSelected(agent.agent_id); refreshSelected(agent.agent_id); }}
               >
                 <div className="agent-card-header">
-                  <span className={`status-dot ${agent.online ? 'online' : 'offline'}`} />
+                  <span className={`status-dot ${agent.online ? 'online' : 'offline'}`} role="img" aria-label={agent.online ? 'В сети' : 'Не в сети'} />
                   <span className="agent-name">{agent.agent_id}</span>
                 </div>
                 <div className="agent-card-meta">
@@ -497,7 +491,7 @@ export default function AgentsPage() {
                 </div>
               </div>
             ))}
-            {agents.length === 0 && (
+            {agentStatus === 'success' && agents.length === 0 && (
               <EmptyState title="Нет подключенных агентов" description="Нажмите «Подключить агента», чтобы получить команду установки на хост с сервисом." />
             )}
           </div>
@@ -510,7 +504,7 @@ export default function AgentsPage() {
               <div className="column-header">
                 <h2>{selectedAgent.agent_id}</h2>
                 <span className={`status-text ${selectedAgent.online ? 'online' : 'offline'}`}>
-                  {selectedAgent.online ? 'Online' : 'Offline'}
+                  {selectedAgent.online ? 'В сети' : 'Не в сети'}
                 </span>
               </div>
               <div className="items-list">
@@ -518,10 +512,7 @@ export default function AgentsPage() {
                 <div className="detail-section">
                   <div className="section-header">
                     <h3>Sniffer</h3>
-                    <Button mode="secondary" className="small-btn" onClick={() => {
-                      setSnifferPorts(selectedAgent.sniffer_ports.join(', '));
-                      setSnifferModal(true);
-                    }}>Настроить</Button>
+                    <Button mode="secondary" size="small" disabled title="Настройка пока недоступна">Настроить</Button>
                   </div>
                   <div className="badges-row">
                     {selectedAgent.sniffer_ports.map(p => (
@@ -600,7 +591,7 @@ export default function AgentsPage() {
                         </div>
                       )}
                       {(selectedAgent.network?.last_sync_error || selectedAgent.last_sync_error) && (
-                        <span className="text-muted" style={{ fontSize: '11px', color: '#e8a33d' }}>
+                        <span className="text-muted" style={{ fontSize: '11px', color: 'var(--re-warning)' }}>
                           Ошибка синхронизации: {selectedAgent.network?.last_sync_error || selectedAgent.last_sync_error}
                         </span>
                       )}
@@ -619,7 +610,7 @@ export default function AgentsPage() {
                       <div className="card-row">
                         <span className="rule-name">{rule}</span>
                         <div className="card-actions">
-                          <Button mode="secondary" onClick={() => removeProxy(rule)}>✕</Button>
+                          <Button mode="secondary" aria-label={`Удалить ${rule}`} iconBefore={<Cross />} onClick={() => removeProxy(rule)} />
                         </div>
                       </div>
                     </div>
@@ -710,7 +701,7 @@ export default function AgentsPage() {
               <div className="column-header">
                 <h2>Детали</h2>
               </div>
-              <EmptyState title="Выберите агента слева" description="Здесь появятся состояние, назначенные сервисы и правила выбранного агента." />
+              <EmptyState title="Выберите агента" description="Здесь появятся состояние, назначенные сервисы и правила выбранного агента." />
             </>
           )}
         </div>
@@ -720,13 +711,15 @@ export default function AgentsPage() {
           <div className="column-header"><h2>Действия</h2></div>
           <div className="items-list">
             <div className="action-group">
-              <h3>Для выбранного агента</h3><p className="panel-description">{selected ? `Агент: ${selected}` : "Выберите агента, чтобы настроить перенаправление трафика."}</p>
+              <h3>Для выбранного агента</h3>
+              <p className="panel-description">{selected ? `Агент: ${selected}` : "Выберите агента, чтобы настроить перенаправление трафика."}</p>
               <Button mode="secondary" className="action-btn" disabled={!selected} onClick={() => setReplayModal(true)}>Port Forward</Button>
 
             </div>
             <div className="action-group">
               <h3>Для всех агентов</h3>
-<p className="panel-description">Правила обнаружения и блокировки настраиваются централизованно.</p><a className="action-navigation" href="/settings#filters">Настроить фильтры →</a>
+              <p className="panel-description">Правила обнаружения и блокировки настраиваются централизованно.</p>
+              <a className="action-navigation" href="/settings#filters">Настроить фильтры</a>
             </div>
           </div>
         </div>
@@ -800,7 +793,7 @@ export default function AgentsPage() {
                 <div className="install-cmd-row">
                   <pre className="install-cmd">{wgetCommand}</pre>
                   <Button mode="secondary" onClick={() => copyWith(wgetCommand, 'wget')}>
-                    {installCopied === 'wget' ? '✓' : 'Copy'}
+                    {installCopied === 'wget' ? 'Скопировано' : 'Копировать'}
                   </Button>
                 </div>
                 <div className="install-hint">
@@ -816,7 +809,7 @@ export default function AgentsPage() {
                     <pre className="install-cmd">{installCommand ?? 'Загрузка…'}</pre>
                     {installCommand && (
                       <Button mode="secondary" onClick={() => copyWith(installCommand, 'run')}>
-                        {installCopied === 'run' ? '✓' : 'Copy'}
+                        {installCopied === 'run' ? 'Скопировано' : 'Копировать'}
                       </Button>
                     )}
                   </div>

@@ -9,7 +9,7 @@ import { RedEyeProvider } from './context/RedEyeContext';
 
 const destinations = [
   { state: '/', key: 'Обзор', compact: 'Обзор', icon: Analytics },
-  { state: '/packets', key: 'Исследование трафика', compact: 'Трафик', icon: Network },
+  { state: '/packets', key: 'Трафик', compact: 'Трафик', icon: Network },
   { state: '/agents', key: 'Агенты', compact: 'Агенты', icon: Agents },
   { state: '/settings', key: 'Настройки', compact: 'Настройки', icon: Settings },
   { state: '/ai', key: 'AI и интеграции', compact: 'AI', icon: Ai },

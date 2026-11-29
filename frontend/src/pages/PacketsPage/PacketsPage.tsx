@@ -823,74 +823,71 @@ export function PacketsPage() {
                 ))}
             </nav>
             <section className="filterTape" aria-labelledby="heading-filters">
-                <div className="pane-heading"><div><h2 id="heading-filters" tabIndex={-1}>Фильтры трафика</h2><p>По сервисам и тегам</p></div></div>
-                <div className="filter-buttons-row">
-                    <Button mode="secondary"
-                      iconBefore={<Star />} aria-pressed={showFavoritesOnly}
-                      className={`filter-action-btn ${showFavoritesOnly ? 'filter-action-btn--active' : ''}`}
-                      onClick={() => setShowFavoritesOnly(prev => !prev)}
-                    >
-                      Избранные
-                    </Button>
-                    <Button mode="tertiary" className="filter-action-btn" onClick={() => {
-                        // Full reset: filters, favorites, time range AND the
-                        // header/path search — leaving the latter behind made
-                        // the button look broken ("reset doesn't reset").
-                        clearStreams();
-                        setUsedTags([]); setUsedServices([]); setFilterMode('and'); setShowFavoritesOnly(false);
-                        clearTimeSelection();
-                        setHeaderFilters([]); setHeaderSearchResults(null); setHeaderExcludeIds(new Set());
-                        setScopedFilter(null);
-                    }}>
-                        Сброс
-                    </Button>
-                </div>
-                {(usedTags.length > 0 || usedServices.length > 0) && (
-                    <div className={`filter-mode-badge ${filterMode === 'or' ? 'filter-mode-or' : 'filter-mode-and'}`}>
-                        {filterMode === 'or' ? 'OR' : 'AND'}
+                <div className="traffic-toolbar">
+                    <h2 id="heading-filters" tabIndex={-1}>Фильтры трафика</h2>
+                    <div className="filter-buttons-row">
+                        <Button mode="secondary"
+                          iconBefore={<Star />} aria-pressed={showFavoritesOnly}
+                          className={`filter-action-btn ${showFavoritesOnly ? 'filter-action-btn--active' : ''}`}
+                          onClick={() => setShowFavoritesOnly(prev => !prev)}
+                        >
+                          Избранные
+                        </Button>
+                        <Button mode="tertiary" className="filter-action-btn" onClick={() => {
+                            // Full reset: filters, favorites, time range AND the
+                            // header/path search — leaving the latter behind made
+                            // the button look broken ("reset doesn't reset").
+                            clearStreams();
+                            setUsedTags([]); setUsedServices([]); setFilterMode('and'); setShowFavoritesOnly(false);
+                            clearTimeSelection();
+                            setHeaderFilters([]); setHeaderSearchResults(null); setHeaderExcludeIds(new Set());
+                            setScopedFilter(null);
+                        }}>
+                            Сброс
+                        </Button>
                     </div>
-                )}
-                <h3 className="filter-section-heading">Теги</h3>
-                <LoadNotice status={tagsStatus === 'idle' ? 'pending' : tagsStatus}>{tagsStatus === 'error' ? 'Не удалось загрузить теги.' : 'Загрузка тегов…'}</LoadNotice>
-                {tagsStatus === 'success' && tagsArray.length === 0 && <p className="filter-hint">Теги появятся при срабатывании правил.</p>}
-                <div className={`tag-filter d-inline-block${filterMode === 'or' ? ' filter-or-mode' : ''}`}>
-                    {tagsArray.map((service) => {
-                        return <ServiceCard key={service.id} service={service} selected={usedTags.includes(String(service.id))} onTagClick={handleTagClick} />;
-                    })}
+                    {(usedTags.length > 0 || usedServices.length > 0) && (
+                        <div className={`filter-mode-badge ${filterMode === 'or' ? 'filter-mode-or' : 'filter-mode-and'}`}>
+                            {filterMode === 'or' ? 'OR' : 'AND'}
+                        </div>
+                    )}
+                    <div className="packets-live-strip">
+                        <Button mode="tertiary"
+                            aria-pressed={liveEnabled} className={`merge-toggle-btn ${liveEnabled ? 'active' : ''}`}
+                            onClick={() => setLiveEnabled(prev => !prev)}
+                            title={liveEnabled ? 'Автообновление включено: стримы и пакеты обновляются пачками' : 'Автообновление выключено — нажмите Update, чтобы применить накопленное'}
+                        >
+                            Live
+                        </Button>
+                        <Button mode="secondary" iconBefore={<Reload />} className="toolbar-btn" onClick={handleManualUpdate} title="Обновить вручную (применить накопленное)">
+                            Обновить
+                            {!liveEnabled && newStreamsCount > 0 && (
+                                <span className="live-strip-badge">{newStreamsCount}</span>
+                            )}
+                        </Button>
+                    </div>
                 </div>
-                <h3 className="filter-section-heading">Сервисы</h3>
-                <LoadNotice status={servicesStatus === 'idle' ? 'pending' : servicesStatus}>{servicesStatus === 'error' ? 'Не удалось загрузить сервисы.' : 'Загрузка сервисов…'}</LoadNotice>
-                {servicesStatus === 'success' && servicesArray.length === 0 && <p className="filter-hint">Нет доступных сервисов. <Transit to="/settings">Настроить сервисы</Transit></p>}
-                <div className={`service-filter d-inline-block${filterMode === 'or' ? ' filter-or-mode' : ''}`}>
-                    {servicesArray.map((service) => {
-                        return <ServiceCard key={service.id} service={service} selected={usedServices.includes(String(service.id))} onTagClick={handleServiceClick} />;
-                    })}
-                </div>
-            </section>
-            <section className="streams-wrapper" aria-labelledby="heading-streams">
-                <div className="pane-heading"><div><h2 id="heading-streams" tabIndex={-1}>Потоки</h2><p>Выберите соединение для просмотра</p></div></div>
-                <TimelineBar
-                    onSelect={(start, end) => { setStartTime(Math.floor(start)); setEndTime(Math.ceil(end)); }}
-                    onClear={clearTimeSelection}
-                    clearRef={timelineClearRef}
-                />
-                {/* Live controls: between the histogram and the streams list.
-                    Live = batched auto-follow; Update applies what piled up
-                    while Live was off (badge shows how much). */}
-                <div className="packets-live-strip">
-                    <Button mode="tertiary"
-                        aria-pressed={liveEnabled} className={`merge-toggle-btn ${liveEnabled ? 'active' : ''}`}
-                        onClick={() => setLiveEnabled(prev => !prev)}
-                        title={liveEnabled ? 'Автообновление включено: стримы и пакеты обновляются пачками' : 'Автообновление выключено — нажмите Update, чтобы применить накопленное'}
-                    >
-                        Live
-                    </Button>
-                    <Button mode="secondary" iconBefore={<Reload />} className="toolbar-btn" onClick={handleManualUpdate} title="Обновить вручную (применить накопленное)">
-                        Обновить
-                        {!liveEnabled && newStreamsCount > 0 && (
-                            <span className="live-strip-badge">{newStreamsCount}</span>
-                        )}
-                    </Button>
+                <div className="traffic-filter-groups">
+                    <div className="traffic-filter-group">
+                        <h3 className="filter-section-heading">Теги</h3>
+                        <LoadNotice status={tagsStatus === 'idle' ? 'pending' : tagsStatus}>{tagsStatus === 'error' ? 'Не удалось загрузить теги.' : 'Загрузка тегов…'}</LoadNotice>
+                        {tagsStatus === 'success' && tagsArray.length === 0 && <p className="filter-hint">Теги появятся при срабатывании правил.</p>}
+                        <div className={`tag-filter d-inline-block${filterMode === 'or' ? ' filter-or-mode' : ''}`}>
+                            {tagsArray.map((service) => {
+                                return <ServiceCard key={service.id} service={service} selected={usedTags.includes(String(service.id))} onTagClick={handleTagClick} />;
+                            })}
+                        </div>
+                    </div>
+                    <div className="traffic-filter-group">
+                        <h3 className="filter-section-heading">Сервисы</h3>
+                        <LoadNotice status={servicesStatus === 'idle' ? 'pending' : servicesStatus}>{servicesStatus === 'error' ? 'Не удалось загрузить сервисы.' : 'Загрузка сервисов…'}</LoadNotice>
+                        {servicesStatus === 'success' && servicesArray.length === 0 && <p className="filter-hint">Нет доступных сервисов. <Transit to="/settings">Настроить сервисы</Transit></p>}
+                        <div className={`service-filter d-inline-block${filterMode === 'or' ? ' filter-or-mode' : ''}`}>
+                            {servicesArray.map((service) => {
+                                return <ServiceCard key={service.id} service={service} selected={usedServices.includes(String(service.id))} onTagClick={handleServiceClick} />;
+                            })}
+                        </div>
+                    </div>
                 </div>
                 {/* Filter indicator — above scroll area */}
                 {(usedTags.length > 0 || usedServices.length > 0 || headerFilters.length > 0 || startTime != null || showFavoritesOnly) && (
@@ -927,6 +924,14 @@ export function PacketsPage() {
                         )}
                     </div>
                 )}
+                <TimelineBar
+                    onSelect={(start, end) => { setStartTime(Math.floor(start)); setEndTime(Math.ceil(end)); }}
+                    onClear={clearTimeSelection}
+                    clearRef={timelineClearRef}
+                />
+            </section>
+            <section className="streams-wrapper" aria-labelledby="heading-streams">
+                <div className="pane-heading"><div><h2 id="heading-streams" tabIndex={-1}>Потоки</h2><p>Выберите соединение для просмотра</p></div></div>
                 {/* No «⏸ N новых» plaque: with Live ON the 5s batch applies
                     pending streams gently (when the list is at top); with
                     Live OFF the same count lives on the Update badge. */}

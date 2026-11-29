@@ -364,14 +364,14 @@ main.content { min-width: 0; min-height: 0; overflow: hidden; }
 .pane-heading { flex-shrink: 0; padding: 8px 12px; border-bottom: 1px solid var(--re-border-light); background: var(--re-bg-card); }
 .pane-heading h2 { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 500; }
 .pane-heading p, .filter-hint { font-size: 13px; }
-.packetsPage > .filterTape { grid-column: 1 / -1; overflow-y: auto; max-height: 42dvh; }
+.packetsPage > .filterTape { grid-column: 1 / -1; }
 .filterTape > * { flex-shrink: 0; }
 .traffic-toolbar, .traffic-filter-groups, .traffic-filter-group {
   display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0;
 }
 .traffic-toolbar { padding: 6px 12px; background: var(--re-bg-card); }
 .traffic-toolbar h2 { margin: 0; font-size: 16px; }
-.traffic-filter-groups { padding: 6px 12px; border-block: 1px solid var(--re-border-light); }
+.traffic-filter-groups { max-height: 15dvh; overflow-y: auto; padding: 6px 12px; border-block: 1px solid var(--re-border-light); }
 .traffic-filter-group, .service-filter, .tag-filter { min-width: 0; max-width: 100%; }
 .traffic-filter-group > .load-notice { padding: 0; }
 .traffic-toolbar .packets-live-strip { margin-inline-start: auto; }
@@ -651,7 +651,7 @@ main.content { min-width: 0; min-height: 0; overflow: hidden; }
 @media (max-width: 760px) {
   .packetsPage { display: block; overflow: auto; padding: 0 var(--re-gutter) var(--re-gutter); }
   .packetsPage > section { margin-top: var(--re-gutter); scroll-margin-top: 50px; }
-  .packetsPage > .filterTape { max-height: none; }
+  .traffic-filter-groups { max-height: 30dvh; }
   .packet-jumps { position: sticky; top: 0; z-index: 3; display: flex; gap: 4px; padding: 8px 0; background: var(--re-bg); }
   .streams-wrapper { height: clamp(420px, 76dvh, 720px); }
   .packetData { height: clamp(480px, 82dvh, 840px); }

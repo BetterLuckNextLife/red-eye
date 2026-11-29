@@ -1,3 +1,4 @@
+import { Button } from '../Kuif/Button';
 import "./StreamCard.css"
 import { memo } from 'react';
 import moment from 'moment';
@@ -38,7 +39,7 @@ export const StreamCard = memo(function StreamCard({ streamObj, selected, onStre
         event.stopPropagation();
         onStreamClick(String(segmentId), event);
     }
-    
+
     const getTagColor = (tagName) => {
         const hue = tagColors[tagName];
         if (hue !== undefined) {
@@ -46,35 +47,35 @@ export const StreamCard = memo(function StreamCard({ streamObj, selected, onStre
         }
         return 'hsl(330, 100%, 65%)'; // Default pink color if not found
     };
-    
+
     const getPacketWord = (count) => {
         const num = count || 0;
         const lastDigit = num % 10;
         const lastTwoDigits = num % 100;
-        
+
         // 11-14 всегда "пакетов"
         if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
             return 'пакетов';
         }
-        
+
         // 1, 21, 31, ... -> "пакет"
         if (lastDigit === 1) {
             return 'пакет';
         }
-        
+
         // 2, 3, 4, 22, 23, 24, ... -> "пакета"
         if (lastDigit >= 2 && lastDigit <= 4) {
             return 'пакета';
         }
-        
+
         // 5, 6, 7, 8, 9, 0, 25, 26, ... -> "пакетов"
         return 'пакетов';
     };
-    
+
     return (
         <div className={`stream-card d-flex jc-sb${selected ? ' stream-card--selected' : ''}`} onClick={clickHandler} data-streamid={streamObj.id}>
             <div className="row">
-                <button 
+                <Button mode="secondary"
                     className={`favorite-btn ${isFavorite ? 'favorite-btn--active' : ''}`}
                     aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
                     onClick={handleFavoriteClick}
@@ -82,7 +83,7 @@ export const StreamCard = memo(function StreamCard({ streamObj, selected, onStre
                     <svg width="18" height="18" viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                     </svg>
-                </button>
+                </Button>
                 <p>
                     <StreamSign incoming={streamObj.incoming} containsFlag={containsFlag} />
                     {(() => {
@@ -115,8 +116,8 @@ export const StreamCard = memo(function StreamCard({ streamObj, selected, onStre
                             {streamObj.dst_ip}
                         </span>
                         {onIpBan && (
-                            <button className="ip-ban-btn" onClick={(e) => { e.stopPropagation(); onIpBan(streamObj.dst_ip); }}
-                                title={`Забанить ${streamObj.dst_ip}`}>✕</button>
+                            <Button mode="secondary" className="ip-ban-btn" onClick={(e) => { e.stopPropagation(); onIpBan(streamObj.dst_ip); }}
+                                title={`Забанить ${streamObj.dst_ip}`}>✕</Button>
                         )}
                     </span>
                 )}
@@ -139,22 +140,22 @@ export const StreamCard = memo(function StreamCard({ streamObj, selected, onStre
                         </span>
                     )}
                     {continuationOf != null && (
-                        <button
+                        <Button mode="secondary"
                             className="retention-continuation"
                             onClick={(e) => jumpToSegment(e, Number(continuationOf))}
                             title={`Предыдущий сегмент #${continuationOf}`}
                         >
                             ← #{continuationOf}
-                        </button>
+                        </Button>
                     )}
                     {Number(streamObj.next_segment_id ?? 0) > 0 && (
-                        <button
+                        <Button mode="secondary"
                             className="retention-continuation"
                             onClick={(e) => jumpToSegment(e, Number(streamObj.next_segment_id))}
                             title={`Продолжение #${streamObj.next_segment_id}`}
                         >
                             #{streamObj.next_segment_id} &gt;
-                        </button>
+                        </Button>
                     )}
                     {badge && (
                         <span className={`retention-badge retention-badge--${badge.tone}`} title={`Состояние хранения: ${streamObj.retention_state ?? 'live'}`}>

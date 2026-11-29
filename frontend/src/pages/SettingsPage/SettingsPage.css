@@ -1,7 +1,7 @@
 .SettingsPage {
-    width: 100vw;
-    height: calc(100vh - 130px);
-    margin-top: 130px;
+    width: 100%;
+    height: calc(100vh - var(--re-header-height));
+    margin-top: var(--re-header-height);
     display: flex;
 }
 
@@ -17,7 +17,7 @@
     flex-direction: column;
     overflow: hidden;
     background-color: var(--re-bg);
-    border-right: solid 3px var(--re-accent);
+    border-right: 1px solid var(--re-border);
     transition: 0.3s;
 }
 
@@ -51,7 +51,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px;
-    border-bottom: solid 3px var(--re-accent);
+    border-bottom: 1px solid var(--re-border);
     transition: 0.3s;
     min-height: 70px;
     flex-shrink: 0;
@@ -62,14 +62,9 @@
 }
 
 /* Header border for settings page */
-#root:has(div.SettingsPage) .header {
-    transition: 0.3s;
-    border-bottom: solid 3px var(--re-accent);
-}
 
-#root:has(div.SettingsPage):has(.eye__apple__focus) .header {
-    border-bottom: solid 3px var(--re-danger);
-}
+
+
 
 .column-header h2 {
     font-size: 1.8em;
@@ -78,19 +73,7 @@
 }
 
 .add-btn {
-    padding: 8px 16px;
-    font-size: 14px;
-    border-radius: 20px;
-    background-color: var(--re-bg-card);
-    border: 1px solid transparent;
     cursor: pointer;
-    transition: all 0.3s;
-    color: var(--re-text);
-}
-
-.add-btn:hover {
-    border-radius: 10px;
-    border-color: var(--re-accent);
 }
 
 .header-actions {
@@ -134,17 +117,7 @@
 }
 
 .modal-footer button:disabled {
-    opacity: 0.5;
     cursor: not-allowed;
-}
-
-.modal-footer button:disabled:hover {
-    border-color: transparent;
-    background-color: var(--re-accent);
-}
-
-#root:has(div.eye__apple__focus) .add-btn:hover {
-    border-color: var(--re-danger);
 }
 
 .service-options {
@@ -269,22 +242,7 @@
 }
 
 .card-actions button {
-    padding: 8px 12px;
-    border-radius: 8px;
-    border: 1px solid transparent;
-    background-color: var(--re-bg-input);
-    color: var(--re-text);
     cursor: pointer;
-    transition: all 0.25s;
-    font-size: 13px;
-}
-
-.card-actions button:hover {
-    border-color: var(--re-accent);
-}
-
-#root:has(div.eye__apple__focus) .card-actions button:hover {
-    border-color: var(--re-danger);
 }
 
 .placeholder-content {
@@ -354,7 +312,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px;
-    border-bottom: 2px solid var(--re-accent);
+    border-bottom: 1px solid var(--re-border);
 }
 
 #root:has(div.eye__apple__focus) .modal-header {
@@ -368,23 +326,11 @@
 }
 
 .close-btn {
-    background: none;
-    border: none;
-    font-size: 24px;
-    color: var(--re-text);
     cursor: pointer;
-    padding: 0;
     width: 30px;
-    height: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    transition: background-color 0.2s;
-}
-
-.close-btn:hover {
-    background-color: rgba(255, 255, 255, 0.1);
 }
 
 .modal-body {
@@ -395,27 +341,7 @@
 .modal-body input[type="number"],
 .modal-body select.select-input {
     width: calc(100% - 24px);
-    padding: 12px;
     margin-bottom: 15px;
-    border-radius: 8px;
-    border: 1px solid transparent;
-    background-color: var(--re-bg-input);
-    color: var(--re-text);
-    font-size: 16px;
-    transition: border-color 0.25s;
-}
-
-.modal-body input[type="text"]:focus,
-.modal-body input[type="number"]:focus,
-.modal-body select.select-input:focus {
-    outline: none;
-    border-color: var(--re-accent);
-}
-
-#root:has(div.eye__apple__focus) .modal-body input[type="text"]:focus,
-#root:has(div.eye__apple__focus) .modal-body input[type="number"]:focus,
-#root:has(div.eye__apple__focus) .modal-body select.select-input:focus {
-    border-color: var(--re-danger);
 }
 
 .modal-body select.select-input {
@@ -434,7 +360,6 @@
 
 .checkbox-label input[type="checkbox"] {
     width: 18px;
-    height: 18px;
     cursor: pointer;
 }
 
@@ -518,55 +443,10 @@
 
 .modal-footer button {
     flex: 1;
-    padding: 12px 24px;
-    border-radius: 8px;
-    border: 1px solid transparent;
-    background-color: var(--re-bg-input);
-    color: var(--re-text);
     cursor: pointer;
-    transition: all 0.25s;
-    font-size: 16px;
 }
 
-.modal-footer button:hover {
-    border-color: var(--re-accent);
-}
 
-#root:has(div.eye__apple__focus) .modal-footer button:hover {
-    border-color: var(--re-danger);
-}
-
-.modal-footer button:last-child {
-    background-color: var(--re-accent);
-}
-
-.modal-footer button:last-child:hover {
-    background-color: var(--re-accent-hover);
-}
-
-#root:has(div.eye__apple__focus) .modal-footer button:last-child {
-    background-color: var(--re-danger);
-}
-
-#root:has(div.eye__apple__focus) .modal-footer button:last-child:hover {
-    background-color: var(--re-danger-hover);
-}
-
-@media (prefers-color-scheme: light) {
-    /* .placeholder-content is deliberately NOT here: the app is dark-only
-       (index.css vars are unconditional), a light background on the dark
-       theme renders as huge white rectangles on Agents/Settings. */
-    .settings-card {
-        background-color: #f0f0f0;
-    }
-    
-    .card-actions button,
-    .modal-body input,
-    .modal-body select {
-        background-color: #ffffff;
-        color: #213547;
-    }
-}
 /* Versions block (/api/version) */
 .versions-block {
     font-size: 12px;

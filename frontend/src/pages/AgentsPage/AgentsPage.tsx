@@ -1,3 +1,8 @@
+import { PageHeading, EmptyState } from '../../components/Kuif/Workspace';
+import { Modal } from '../../components/Kuif/Modal';
+import { Button } from '../../components/Kuif/Button';
+import { Select } from '@kaspersky/hexa-ui/select';
+import { TextInput } from '../../components/Kuif/Inputs';
 import { useState, useEffect } from 'react';
 import { copyText } from '../../lib/api';
 import './AgentsPage.css';
@@ -455,22 +460,21 @@ export default function AgentsPage() {
 
   return (
     <div className="AgentsPage">
+      <PageHeading title="Agents" description="Connect a collector, then select it to inspect traffic capture and manage its configuration." action={<Button mode="primary" onClick={openInstallModal}>Подключить агента</Button>} />
       <div className="agents-columns">
         {/* Column 1: Agent List */}
         <div className="agents-column">
           <div className="column-header">
             <h2>Агенты</h2>
             <span className="agent-count">{agents.filter(a => a.online).length}/{agents.length}</span>
-            <button
-              className="agent-add-btn"
-              onClick={openInstallModal}
-              title="Подключить новый агент: команда установки и скачивание"
-            >+</button>
+
           </div>
           <div className="items-list">
             {agents.map(agent => (
               <div
                 key={agent.agent_id}
+                role="button" tabIndex={0} aria-pressed={selected === agent.agent_id}
+                onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelected(agent.agent_id); refreshSelected(agent.agent_id); } }}
                 className={`agent-card ${selected === agent.agent_id ? 'selected' : ''} ${agent.online ? 'online' : 'offline'}`}
                 onClick={() => { setSelected(agent.agent_id); refreshSelected(agent.agent_id); }}
               >
@@ -494,7 +498,7 @@ export default function AgentsPage() {
               </div>
             ))}
             {agents.length === 0 && (
-              <div className="placeholder-content"><p>Нет подключенных агентов</p></div>
+              <EmptyState title="Нет подключенных агентов" description="Нажмите «Подключить агента», чтобы получить команду установки на хост с сервисом." />
             )}
           </div>
         </div>
@@ -514,10 +518,10 @@ export default function AgentsPage() {
                 <div className="detail-section">
                   <div className="section-header">
                     <h3>Sniffer</h3>
-                    <button className="small-btn" onClick={() => {
+                    <Button mode="secondary" className="small-btn" onClick={() => {
                       setSnifferPorts(selectedAgent.sniffer_ports.join(', '));
                       setSnifferModal(true);
-                    }}>Настроить</button>
+                    }}>Настроить</Button>
                   </div>
                   <div className="badges-row">
                     {selectedAgent.sniffer_ports.map(p => (
@@ -538,25 +542,25 @@ export default function AgentsPage() {
                   <div className="section-header">
                     <h3>Сеть</h3>
                     {!netEditing && (
-                      <button className="small-btn" onClick={openNetEditor}>Настроить</button>
+                      <Button mode="secondary" className="small-btn" onClick={openNetEditor}>Настроить</Button>
                     )}
                   </div>
                   {netEditing ? (
                     <div>
-                      <input
+                      <TextInput
                         placeholder="Интерфейс (например eth0)"
                         value={netInterface}
-                        onChange={e => setNetInterface(e.target.value)}
+                        onChange={e => setNetInterface(e)}
                       />
-                      <input
+                      <TextInput
                         placeholder="Machine IP (IP или 0.0.0.0/:: - wildcard)"
                         value={netMachineIp}
-                        onChange={e => setNetMachineIp(e.target.value)}
+                        onChange={e => setNetMachineIp(e)}
                       />
                       <div className="card-buttons">
-                        <button className="small-btn" disabled={netBusy} onClick={saveNetworkSettings}>Сохранить</button>
-                        <button className="small-btn btn-danger" disabled={netBusy} onClick={resetNetworkSettings}>Сбросить</button>
-                        <button className="small-btn" disabled={netBusy} onClick={() => setNetEditing(false)}>Отмена</button>
+                        <Button mode="secondary" className="small-btn" disabled={netBusy} onClick={saveNetworkSettings}>Сохранить</Button>
+                        <Button mode="dangerOutlined" className="small-btn btn-danger" disabled={netBusy} onClick={resetNetworkSettings}>Сбросить</Button>
+                        <Button mode="secondary" className="small-btn" disabled={netBusy} onClick={() => setNetEditing(false)}>Отмена</Button>
                       </div>
                       <span className="text-muted" style={{ fontSize: '11px' }}>
                         Пустое поле = сброс к bootstrap-значению. Интерфейс проверяется на агенте.
@@ -608,14 +612,14 @@ export default function AgentsPage() {
                 <div className="detail-section">
                   <div className="section-header">
                     <h3>Proxy Rules</h3>
-                    <button className="small-btn" onClick={() => setProxyModal(true)}>+ Добавить</button>
+                    <Button mode="secondary" className="small-btn" onClick={() => setProxyModal(true)}>+ Добавить</Button>
                   </div>
                   {selectedAgent.harpoon_rules.map(rule => (
                     <div key={rule} className="settings-card">
                       <div className="card-row">
                         <span className="rule-name">{rule}</span>
                         <div className="card-actions">
-                          <button onClick={() => removeProxy(rule)}>✕</button>
+                          <Button mode="secondary" onClick={() => removeProxy(rule)}>✕</Button>
                         </div>
                       </div>
                     </div>
@@ -682,16 +686,16 @@ export default function AgentsPage() {
                             <>
                               {!hasProxy ? (
                                 <>
-                                  <button className="small-btn" onClick={() => toggleProtection(svc, true)}>Proxy</button>
-                                  <button className="small-btn" onClick={() => toggleProtection(svc, true, true)}>Proxy + TLS</button>
+                                  <Button mode="secondary" className="small-btn" onClick={() => toggleProtection(svc, true)}>Proxy</Button>
+                                  <Button mode="secondary" className="small-btn" onClick={() => toggleProtection(svc, true, true)}>Proxy + TLS</Button>
                                 </>
                               ) : (
-                                <button className="small-btn btn-danger" onClick={() => toggleProtection(svc, false)}>Отключить защиту</button>
+                                <Button mode="dangerOutlined" className="small-btn btn-danger" onClick={() => toggleProtection(svc, false)}>Отключить защиту</Button>
                               )}
-                              <button className="small-btn btn-danger" onClick={() => unbindService(svc.id)}>Отвязать</button>
+                              <Button mode="dangerOutlined" className="small-btn btn-danger" onClick={() => unbindService(svc.id)}>Отвязать</Button>
                             </>
                           ) : (
-                            <button className="small-btn" onClick={() => bindService(svc.id)}>Привязать</button>
+                            <Button mode="secondary" className="small-btn" onClick={() => bindService(svc.id)}>Привязать</Button>
                           )}
                         </div>
                       </div>
@@ -706,7 +710,7 @@ export default function AgentsPage() {
               <div className="column-header">
                 <h2>Детали</h2>
               </div>
-              <div className="placeholder-content"><p>Выберите агента</p></div>
+              <EmptyState title="Выберите агента слева" description="Здесь появятся состояние, назначенные сервисы и правила выбранного агента." />
             </>
           )}
         </div>
@@ -716,26 +720,13 @@ export default function AgentsPage() {
           <div className="column-header"><h2>Действия</h2></div>
           <div className="items-list">
             <div className="action-group">
-              <h3>Для выбранного</h3>
-              <button className="action-btn" disabled={!selected} onClick={() => setReplayModal(true)}>Port Forward</button>
-              <button
-                className="action-btn"
-                disabled={!selected}
-                title="Фильтры теперь управляются централизованно (Настройки -> Фильтры)"
-                onClick={() => window.location.assign('/settings')}
-              >
-                Firewall
-              </button>
+              <h3>Для выбранного агента</h3><p className="panel-description">{selected ? `Агент: ${selected}` : "Выберите агента, чтобы настроить перенаправление трафика."}</p>
+              <Button mode="secondary" className="action-btn" disabled={!selected} onClick={() => setReplayModal(true)}>Port Forward</Button>
+
             </div>
             <div className="action-group">
               <h3>Для всех агентов</h3>
-              <button
-                className="action-btn broadcast"
-                title="Фильтры теперь управляются централизованно (Настройки -> Фильтры)"
-                onClick={() => window.location.assign('/settings')}
-              >
-                Firewall (все агенты)
-              </button>
+<p className="panel-description">Правила обнаружения и блокировки настраиваются централизованно.</p><a className="action-navigation" href="/settings#filters">Настроить фильтры →</a>
             </div>
           </div>
         </div>
@@ -743,89 +734,74 @@ export default function AgentsPage() {
 
       {/* Proxy Modal */}
       {proxyModal && (
-        <div className="modal-overlay" onClick={() => setProxyModal(false)}>
-          <div className="modal-content" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3>Добавить прокси</h3>
-              <button className="close-btn" onClick={() => setProxyModal(false)}>✕</button>
-            </div>
+        <Modal visible onCancel={() => setProxyModal(false)} header={<>Добавить прокси</>} size="small" actions={{ FIRST_ACTION: { text: "Добавить", mode: 'primary', onClick: saveProxy }, SECOND_ACTION: { text: "Отмена", mode: 'secondary', onClick: () => setProxyModal(false) } }}>
+
+
             <div className="modal-body">
-              <input placeholder="Имя правила" value={proxyForm.name}
-                onChange={e => setProxyForm({...proxyForm, name: e.target.value})} />
-              <input placeholder="Listen (0.0.0.0:19080)" value={proxyForm.listen}
-                onChange={e => setProxyForm({...proxyForm, listen: e.target.value})} />
-              <input placeholder="Target (127.0.0.1:8080)" value={proxyForm.target}
-                onChange={e => setProxyForm({...proxyForm, target: e.target.value})} />
-              <select className="select-input" value={proxyForm.protocol}
-                onChange={e => setProxyForm({...proxyForm, protocol: e.target.value})}>
-                <option value="tcp">TCP</option>
-                <option value="udp">UDP</option>
-              </select>
-              <select className="select-input" value={proxyForm.tls_mode}
-                onChange={e => setProxyForm({...proxyForm, tls_mode: e.target.value})}>
-                <option value="">Без TLS</option>
-                <option value="mitm">MITM</option>
-                <option value="terminate">Terminate</option>
-                <option value="passthrough">Passthrough</option>
-              </select>
-              <input placeholder="NFT Redirect Port (необяз.)" value={proxyForm.nft_redirect_port}
-                onChange={e => setProxyForm({...proxyForm, nft_redirect_port: e.target.value})} />
-              <input placeholder="Duplicate To (необяз., IP:port)" value={proxyForm.duplicate_to}
-                onChange={e => setProxyForm({...proxyForm, duplicate_to: e.target.value})} />
+              <TextInput placeholder="Имя правила" value={proxyForm.name}
+                onChange={e => setProxyForm({...proxyForm, name: e})} />
+              <TextInput placeholder="Listen (0.0.0.0:19080)" value={proxyForm.listen}
+                onChange={e => setProxyForm({...proxyForm, listen: e})} />
+              <TextInput placeholder="Target (127.0.0.1:8080)" value={proxyForm.target}
+                onChange={e => setProxyForm({...proxyForm, target: e})} />
+              <Select className="select-input" value={proxyForm.protocol}
+                onChange={e => setProxyForm({...proxyForm, protocol: e})}>
+                <Select.Option value="tcp">TCP</Select.Option>
+                <Select.Option value="udp">UDP</Select.Option>
+              </Select>
+              <Select className="select-input" value={proxyForm.tls_mode}
+                onChange={e => setProxyForm({...proxyForm, tls_mode: e})}>
+                <Select.Option value="">Без TLS</Select.Option>
+                <Select.Option value="mitm">MITM</Select.Option>
+                <Select.Option value="terminate">Terminate</Select.Option>
+                <Select.Option value="passthrough">Passthrough</Select.Option>
+              </Select>
+              <TextInput placeholder="NFT Redirect Port (необяз.)" value={proxyForm.nft_redirect_port}
+                onChange={e => setProxyForm({...proxyForm, nft_redirect_port: e})} />
+              <TextInput placeholder="Duplicate To (необяз., IP:port)" value={proxyForm.duplicate_to}
+                onChange={e => setProxyForm({...proxyForm, duplicate_to: e})} />
             </div>
-            <div className="modal-footer">
-              <button onClick={() => setProxyModal(false)}>Отмена</button>
-              <button onClick={saveProxy}>Добавить</button>
-            </div>
-          </div>
-        </div>
+            
+
+        </Modal>
       )}
 
       {/* Replay Modal */}
       {replayModal && (
-        <div className="modal-overlay" onClick={() => setReplayModal(false)}>
-          <div className="modal-content" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3>Port Forward</h3>
-              <button className="close-btn" onClick={() => setReplayModal(false)}>✕</button>
-            </div>
+        <Modal visible onCancel={() => setReplayModal(false)} header={<>Port Forward</>} size="small" actions={{ FIRST_ACTION: { text: "Запустить", mode: 'primary', onClick: saveReplay }, SECOND_ACTION: { text: "Отмена", mode: 'secondary', onClick: () => setReplayModal(false) } }}>
+
+
             <div className="modal-body">
-              <input placeholder="Имя" value={replayForm.name}
-                onChange={e => setReplayForm({...replayForm, name: e.target.value})} />
-              <select value={replayForm.protocol}
-                onChange={e => setReplayForm({...replayForm, protocol: e.target.value})}>
-                <option value="tcp">TCP</option>
-                <option value="udp">UDP</option>
-              </select>
-              <input placeholder="Listen Port (29000)" value={replayForm.listen_port}
-                onChange={e => setReplayForm({...replayForm, listen_port: e.target.value})} />
-              <input placeholder="Target (10.80.2.1:8080)" value={replayForm.target_addr}
-                onChange={e => setReplayForm({...replayForm, target_addr: e.target.value})} />
+              <TextInput placeholder="Имя" value={replayForm.name}
+                onChange={e => setReplayForm({...replayForm, name: e})} />
+              <Select value={replayForm.protocol}
+                onChange={e => setReplayForm({...replayForm, protocol: e})}>
+                <Select.Option value="tcp">TCP</Select.Option>
+                <Select.Option value="udp">UDP</Select.Option>
+              </Select>
+              <TextInput placeholder="Listen Port (29000)" value={replayForm.listen_port}
+                onChange={e => setReplayForm({...replayForm, listen_port: e})} />
+              <TextInput placeholder="Target (10.80.2.1:8080)" value={replayForm.target_addr}
+                onChange={e => setReplayForm({...replayForm, target_addr: e})} />
             </div>
-            <div className="modal-footer">
-              <button onClick={() => setReplayModal(false)}>Отмена</button>
-              <button onClick={saveReplay}>Запустить</button>
-            </div>
-          </div>
-        </div>
+            
+
+        </Modal>
       )}
 
       {/* Agent install modal: download (public) + run command (authorized) */}
       {installModal && (
-        <div className="modal-overlay" onClick={() => setInstallModal(false)}>
-          <div className="modal-content wide" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3>Подключить агента</h3>
-              <button className="close-btn" onClick={() => setInstallModal(false)}>✕</button>
-            </div>
+        <Modal visible onCancel={() => setInstallModal(false)} header={<>Подключить агента</>} size="large" actions={{ FIRST_ACTION: { text: "Закрыть", mode: 'secondary', onClick: () => setInstallModal(false) } }}>
+
+
             <div className="modal-body">
               <div className="install-step">
                 <div className="install-step-title">1. Скачать бинарник на хост с сервисом (без авторизации):</div>
                 <div className="install-cmd-row">
                   <pre className="install-cmd">{wgetCommand}</pre>
-                  <button onClick={() => copyWith(wgetCommand, 'wget')}>
+                  <Button mode="secondary" onClick={() => copyWith(wgetCommand, 'wget')}>
                     {installCopied === 'wget' ? '✓' : 'Copy'}
-                  </button>
+                  </Button>
                 </div>
                 <div className="install-hint">
                   Скачивание доступно без пароля — креды нужны только для запуска (шаг 2).
@@ -839,9 +815,9 @@ export default function AgentsPage() {
                   <div className="install-cmd-row">
                     <pre className="install-cmd">{installCommand ?? 'Загрузка…'}</pre>
                     {installCommand && (
-                      <button onClick={() => copyWith(installCommand, 'run')}>
+                      <Button mode="secondary" onClick={() => copyWith(installCommand, 'run')}>
                         {installCopied === 'run' ? '✓' : 'Copy'}
-                      </button>
+                      </Button>
                     )}
                   </div>
                 )}
@@ -851,11 +827,9 @@ export default function AgentsPage() {
                 </div>
               </div>
             </div>
-            <div className="modal-footer">
-              <button onClick={() => setInstallModal(false)}>Закрыть</button>
-            </div>
-          </div>
-        </div>
+            
+
+        </Modal>
       )}
 
       {/* Sniffer modal removed — ports managed via service bindings */}

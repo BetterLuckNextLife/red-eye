@@ -1,3 +1,6 @@
+import { Button } from '../../components/Kuif/Button';
+import { Select } from '@kaspersky/hexa-ui/select';
+import { TextInput } from '../../components/Kuif/Inputs';
 import { Fragment, ReactNode, useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { BYTE_UNITS, type ByteUnit } from '../../lib/byteUnits';
 import type { StateView } from '../../lib/aiStatus';
@@ -71,8 +74,8 @@ export function SecretReveal({ title, secret, onHide }: { title: string; secret:
             <span id={titleId} className="ai-secret-title">{title}</span>
             <code className="ai-secret-value">{secret}</code>
             <div className="ai-secret-actions" aria-live="polite">
-                <button type="button" className="ai-btn" onClick={copy}>{copied ? 'Скопировано' : 'Копировать'}</button>
-                <button type="button" className="ai-btn" onClick={onHide}>Скрыть</button>
+                <Button mode="secondary" type="button" className="ai-btn" onClick={copy}>{copied ? 'Скопировано' : 'Копировать'}</Button>
+                <Button mode="secondary" type="button" className="ai-btn" onClick={onHide}>Скрыть</Button>
             </div>
         </div>
     );
@@ -87,9 +90,9 @@ export function Disclosure({ id, label, open, onToggle, children }: {
 }) {
     return (
         <div className="ai-disclosure">
-            <button type="button" className="ai-toggle" aria-expanded={open} aria-controls={id} onClick={onToggle}>
+            <Button mode="tertiary" type="button" className="ai-toggle" aria-expanded={open} aria-controls={id} onClick={onToggle}>
                 {label}
-            </button>
+            </Button>
             {open && <div id={id} className="ai-panel">{children}</div>}
         </div>
     );
@@ -121,7 +124,7 @@ export function SecretField({ label, value, onChange, onSave, configured, saving
         <div className="ai-field">
             <label className="ai-field-label" htmlFor={id}>{label}</label>
             <div className="ai-field-control">
-                <input
+                <TextInput
                     ref={inputRef}
                     id={id}
                     type="password"
@@ -129,16 +132,16 @@ export function SecretField({ label, value, onChange, onSave, configured, saving
                     className="ai-input"
                     value={value}
                     placeholder={placeholder}
-                    onChange={e => onChange(e.target.value)}
+                    onChange={e => onChange(e)}
                     onKeyDown={onKeyDown}
                 />
                 {filled ? (
                     <div className="ai-field-action">
-                        <button type="button" className="ai-btn ai-btn--inline" onClick={onSave} disabled={saving}>Сохранить</button>
+                        <Button mode="tertiary" type="button" className="ai-btn ai-btn--inline" onClick={onSave} disabled={saving}>Сохранить</Button>
                     </div>
                 ) : configured ? (
                     <div className="ai-field-action">
-                        <button type="button" className="ai-btn ai-btn--inline ai-btn--danger" onClick={onSave} disabled={saving}>Удалить</button>
+                        <Button mode="dangerOutlined" type="button" className="ai-btn ai-btn--inline ai-btn--danger" onClick={onSave} disabled={saving}>Удалить</Button>
                     </div>
                 ) : null}
             </div>
@@ -215,7 +218,7 @@ function FieldRow({ row, form, list, onSaved, onValueChange }: FieldRowProps) {
         <div className="ai-field">
             <label className="ai-field-label" htmlFor={id}>{row.label}</label>
             <div className="ai-field-control">
-                <input
+                <TextInput
                     id={id}
                     className="ai-input"
                     type="text"
@@ -223,23 +226,23 @@ function FieldRow({ row, form, list, onSaved, onValueChange }: FieldRowProps) {
                     list={list}
                     title={row.hint}
                     value={form.values[row.key] ?? ''}
-                    onChange={e => (onValueChange ? onValueChange(e.target.value) : form.edit(row.key, e.target.value))}
+                    onChange={e => (onValueChange ? onValueChange(e) : form.edit(row.key, e))}
                     onKeyDown={onKeyDown}
                     aria-describedby={hintId}
                 />
                 {row.bytes && (
-                    <select
+                    <Select
                         className="ai-select ai-select--unit"
                         aria-label="Единица измерения"
                         value={form.units[row.key] ?? 'B'}
-                        onChange={e => form.setUnit(row.key, e.target.value as ByteUnit)}
+                        onChange={e => form.setUnit(row.key, e as ByteUnit)}
                     >
-                        {BYTE_UNITS.map(u => <option key={u.unit} value={u.unit}>{u.label}</option>)}
-                    </select>
+                        {BYTE_UNITS.map(u => <Select.Option key={u.unit} value={u.unit}>{u.label}</Select.Option>)}
+                    </Select>
                 )}
                 {dirty && (
                     <div className={row.bytes ? 'ai-field-action ai-field-action--flow' : 'ai-field-action'}>
-                        <button type="button" className="ai-btn ai-btn--inline" onClick={commit} disabled={form.busy}>Сохранить</button>
+                        <Button mode="tertiary" type="button" className="ai-btn ai-btn--inline" onClick={commit} disabled={form.busy}>Сохранить</Button>
                     </div>
                 )}
             </div>

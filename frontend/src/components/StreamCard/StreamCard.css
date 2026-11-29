@@ -18,11 +18,6 @@
     background-color: var(--re-bg-card-hover);
 }
 
-
-.stream-card--selected {
-    background-color: var(--re-bg-card-hover);
-}
-
 /* Left column: star + arrow + tags */
 .stream-card > div.row {
     flex: 1 1 0;
@@ -47,28 +42,14 @@
 
 /* Favorite star */
 .favorite-btn {
-    background: transparent !important;
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    color: var(--re-accent);
     margin-right: 8px;
     cursor: pointer;
-    transition: color 0.2s, transform 0.15s, opacity 0.15s;
     display: flex;
     align-items: center;
-    padding: 0 !important;
-    opacity: 0.4;
-    line-height: 1;
     flex-shrink: 0;
 }
 
-.favorite-btn--active {
-    opacity: 1;
-}
-
 .favorite-btn:hover {
-    opacity: 1;
     transform: scale(1.15);
 }
 
@@ -113,25 +94,7 @@
 }
 
 .ip-ban-btn {
-    background: none !important;
-    border: none !important;
-    color: var(--re-text-dim);
     cursor: pointer;
-    font-size: 11px;
-    padding: 2px 4px !important;
-    opacity: 0;
-    transition: opacity 0.15s;
-    border-radius: 3px;
-}
-
-.stream-card:hover .ip-ban-btn {
-    opacity: 0.5;
-}
-
-.ip-ban-btn:hover {
-    opacity: 1 !important;
-    color: var(--re-error);
-    background: rgba(255, 70, 70, 0.1) !important;
 }
 
 /* Time */

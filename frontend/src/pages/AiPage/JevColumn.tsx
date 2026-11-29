@@ -1,3 +1,4 @@
+import { Button } from '../../components/Kuif/Button';
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { apiFetch, errorMessage } from '../../lib/api';
 import { formatMoney, jevState } from '../../lib/aiStatus';
@@ -108,23 +109,23 @@ export function JevColumn() {
     let action: ReactNode = null;
     if (status?.enabled) {
         action = (
-            <button type="button" className="ai-btn ai-btn--pill" onClick={() => setEnabled(false)} disabled={form.busy}>
+            <Button mode="secondary" type="button" className="ai-btn ai-btn--pill" onClick={() => setEnabled(false)} disabled={form.busy}>
                 Выключить
-            </button>
+            </Button>
         );
     } else if (status) {
         action = status.configured ? (
-            <button type="button" className="ai-btn ai-btn--pill" onClick={() => setEnabled(true)} disabled={form.busy}>
+            <Button mode="secondary" type="button" className="ai-btn ai-btn--pill" onClick={() => setEnabled(true)} disabled={form.busy}>
                 Включить
-            </button>
+            </Button>
         ) : (
-            <button
+            <Button mode="secondary"
                 type="button"
                 className="ai-btn ai-btn--pill"
                 onClick={() => { setSettingsOpen(true); setFocusKey(true); }}
             >
                 Добавить ключ
-            </button>
+            </Button>
         );
     }
 

@@ -1,3 +1,4 @@
+import { Button } from '../Kuif/Button';
 import { useState, useEffect, useMemo, memo } from 'react';
 import { createPortal } from 'react-dom';
 import { queryClient } from '../../lib/queryClient';
@@ -221,17 +222,17 @@ function InteractiveHexDump({ bytes, onQuickBlock }: { bytes: Uint8Array; onQuic
                         <div className="hx-ctx-overlay" onClick={() => setCtxMenu(null)} onContextMenu={(e) => { e.preventDefault(); setCtxMenu(null); }} />
                         <div className="hx-ctx-menu" style={{ top: y, left: x }}>
                             <div className="hx-ctx-header">{n} byte{n === 1 ? '' : 's'} selected</div>
-                            <button onClick={() => copyAs('hex')}>Copy as Hex</button>
-                            <button onClick={() => copyAs('ascii')}>Copy as ASCII</button>
-                            <button onClick={() => copyAs('python')}>Copy as Python</button>
-                            <button onClick={() => copyAs('carray')}>Copy as C array</button>
+                            <Button mode="secondary" onClick={() => copyAs('hex')}>Copy as Hex</Button>
+                            <Button mode="secondary" onClick={() => copyAs('ascii')}>Copy as ASCII</Button>
+                            <Button mode="secondary" onClick={() => copyAs('python')}>Copy as Python</Button>
+                            <Button mode="secondary" onClick={() => copyAs('carray')}>Copy as C array</Button>
                             {onQuickBlock && (
-                                <button className="hx-ctx-block" onClick={() => {
+                                <Button mode="secondary" className="hx-ctx-block" onClick={() => {
                                     const sel = getSelectedBytes();
                                     const hex = Array.from(sel).map(b => b.toString(16).padStart(2, '0')).join('');
                                     onQuickBlock(hex);
                                     setCtxMenu(null);
-                                }}>Block pattern</button>
+                                }}>Block pattern</Button>
                             )}
                         </div>
                     </>,
@@ -520,22 +521,22 @@ export const PacketCard = memo(function PacketCard({ direction, id, packet_data,
                             {' '}
                             <span className="http-path">{httpData.path}</span>
                             {onHeaderSearch && httpData.path && (
-                                <button className="header-search-btn path-search" title={`Все запросы на ${httpData.path}`}
+                                <Button mode="secondary" className="header-search-btn path-search" title={`Все запросы на ${httpData.path}`}
                                     onClick={() => onHeaderSearch('_path', httpData.path!)}>
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                                     </svg>
-                                </button>
+                                </Button>
                             )}
                             {onHeaderExclude && httpData.path && (
-                                <button className="header-search-btn header-exclude-btn path-search" title={`Скрыть запросы на ${httpData.path}`}
+                                <Button mode="secondary" className="header-search-btn header-exclude-btn path-search" title={`Скрыть запросы на ${httpData.path}`}
                                     onClick={() => onHeaderExclude('_path', httpData.path!)}>
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                         <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
                                         <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
                                         <line x1="1" y1="1" x2="23" y2="23"/>
                                     </svg>
-                                </button>
+                                </Button>
                             )}
                             {' '}
                             <span className="http-ver">HTTP/{httpData.http_version}</span>
@@ -564,22 +565,22 @@ export const PacketCard = memo(function PacketCard({ direction, id, packet_data,
                                             <span className="h-name cookie-name">{cName.trim()}=</span>
                                             <span className="h-value">{cValue}</span>
                                             {onHeaderSearch && (
-                                                <button className="header-search-btn" title={`Найти: cookie ${cName.trim()}`}
+                                                <Button mode="secondary" className="header-search-btn" title={`Найти: cookie ${cName.trim()}`}
                                                     onClick={() => onHeaderSearch('Cookie', `${cName.trim()}=${cValue}`)}>
                                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                                         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                                                     </svg>
-                                                </button>
+                                                </Button>
                                             )}
                                             {onHeaderExclude && (
-                                                <button className="header-search-btn header-exclude-btn" title={`Скрыть: cookie ${cName.trim()}`}
+                                                <Button mode="secondary" className="header-search-btn header-exclude-btn" title={`Скрыть: cookie ${cName.trim()}`}
                                                     onClick={() => onHeaderExclude('Cookie', `${cName.trim()}=${cValue}`)}>
                                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                                         <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
                                                         <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
                                                         <line x1="1" y1="1" x2="23" y2="23"/>
                                                     </svg>
-                                                </button>
+                                                </Button>
                                             )}
                                         </div>
                                     );
@@ -591,22 +592,22 @@ export const PacketCard = memo(function PacketCard({ direction, id, packet_data,
                                 <span className="h-name">{h.name}:</span>
                                 <span className="h-value">{h.value}</span>
                                 {onHeaderSearch && (
-                                    <button className="header-search-btn" title={`Найти: ${h.name}: ${h.value}`}
+                                    <Button mode="secondary" className="header-search-btn" title={`Найти: ${h.name}: ${h.value}`}
                                         onClick={() => onHeaderSearch(h.name, h.value)}>
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                                         </svg>
-                                    </button>
+                                    </Button>
                                 )}
                                 {onHeaderExclude && (
-                                    <button className="header-search-btn header-exclude-btn" title={`Скрыть: ${h.name}: ${h.value}`}
+                                    <Button mode="secondary" className="header-search-btn header-exclude-btn" title={`Скрыть: ${h.name}: ${h.value}`}
                                         onClick={() => onHeaderExclude(h.name, h.value)}>
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                             <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
                                             <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
                                             <line x1="1" y1="1" x2="23" y2="23"/>
                                         </svg>
-                                    </button>
+                                    </Button>
                                 )}
                             </div>
                         )];
@@ -623,8 +624,8 @@ export const PacketCard = memo(function PacketCard({ direction, id, packet_data,
                 {/* Export buttons for requests */}
                 {httpData.is_request && (
                     <div style={{ display: 'flex', gap: '4px', marginTop: '6px' }}>
-                        <button className="curl-copy-btn" onClick={() => copyText(generateCurl(httpData))}>CURL</button>
-                        <button className="curl-copy-btn" onClick={() => copyText(generateRequests(httpData))}>Requests</button>
+                        <Button mode="tertiary" className="curl-copy-btn" onClick={() => copyText(generateCurl(httpData))}>CURL</Button>
+                        <Button mode="tertiary" className="curl-copy-btn" onClick={() => copyText(generateRequests(httpData))}>Requests</Button>
                     </div>
                 )}
             </div>
@@ -635,29 +636,29 @@ export const PacketCard = memo(function PacketCard({ direction, id, packet_data,
         <div className={`packet-card ${direction === 'orig' ? 'packet-orig' : 'packet-dest'}`}>
             <div className="packet-header" onClick={() => setIsExpanded(prev => !prev)} style={{ cursor: 'pointer' }}>
                 <div className="view-mode-switcher">
-                    <button
+                    <Button mode="secondary"
                         className={`view-mode-btn ${viewMode === 'text' ? 'active' : ''}`}
                         onClick={(e) => { e.stopPropagation(); setViewMode('text'); }}
-                    >TXT</button>
-                    <button
+                    >TXT</Button>
+                    <Button mode="secondary"
                         className={`view-mode-btn ${viewMode === 'hex' ? 'active' : ''}`}
                         onClick={(e) => { e.stopPropagation(); setViewMode('hex'); }}
-                    >HEX</button>
-                    <button
+                    >HEX</Button>
+                    <Button mode="secondary"
                         className={`view-mode-btn ${viewMode === 'python' ? 'active' : ''}`}
                         onClick={(e) => { e.stopPropagation(); setViewMode('python'); }}
-                    >PY</button>
+                    >PY</Button>
                     {isHttp && (
-                        <button
+                        <Button mode="secondary"
                             className={`view-mode-btn ${viewMode === 'http' ? 'active' : ''}`}
                             onClick={(e) => { e.stopPropagation(); setViewMode('http'); }}
-                        >HTTP</button>
+                        >HTTP</Button>
                     )}
                     {isGrpc && (
-                        <button
+                        <Button mode="secondary"
                             className={`view-mode-btn ${viewMode === 'grpc' ? 'active' : ''}`}
                             onClick={(e) => { e.stopPropagation(); setViewMode('grpc'); }}
-                        >GRPC</button>
+                        >GRPC</Button>
                     )}
                 </div>
                 <span className="packet-time">{formattedTime}</span>
@@ -695,23 +696,23 @@ export const PacketCard = memo(function PacketCard({ direction, id, packet_data,
                     )}
                     {viewMode !== 'http' && (
                         <div className="packet-btn-group">
-                            <button className="copy-btn" onClick={copy} title="Copy to clipboard">Copy</button>
+                            <Button mode="tertiary" className="copy-btn" onClick={copy} title="Copy to clipboard">Copy</Button>
                             {onDiffSelect && (
-                                <button className={`diff-select-btn ${diffSelected ? 'selected' : ''}`}
+                                <Button mode="secondary" className={`diff-select-btn ${diffSelected ? 'selected' : ''}`}
                                     onClick={() => onDiffSelect({ id, packet_data, direction })}
                                     title={diffSelected ? 'Выбран для сравнения' : 'Сравнить'}>
                                     Diff
-                                </button>
+                                </Button>
                             )}
                             {onQuickBlock && (
-                                <button className="block-btn" onMouseDown={e => e.preventDefault()} onClick={() => {
+                                <Button mode="dangerOutlined" className="block-btn" onMouseDown={e => e.preventDefault()} onClick={() => {
                                     const sel = window.getSelection()?.toString();
                                     if (sel && sel.length > 0) {
                                         onQuickBlock(sel);
                                     } else {
                                         alert('Выделите текст для блокировки');
                                     }
-                                }} title="Заблокировать выделенный текст">Block</button>
+                                }} title="Заблокировать выделенный текст">Block</Button>
                             )}
                         </div>
                     )}

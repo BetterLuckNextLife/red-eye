@@ -61,7 +61,7 @@ export function useStreams({ tags, services, startTime, endTime, favoritesOnly, 
     // freezes the visible snapshot otherwise.
     const queryKey = useMemo(() => JSON.stringify({ tags, services, startTime, endTime, favoritesOnly }), [tags, services, startTime, endTime, favoritesOnly]);
 
-    const { data: queryData, isLoading: isLoadingMore } = useQuery({
+    const { data: queryData, isLoading: isLoadingMore, isError } = useQuery({
         queryKey: ['streams', { tags, services, startTime, endTime, favoritesOnly, offset: 0 }],
         queryFn: ({ signal }) => apiFetch<StreamItem[]>(buildUrl(null, tags, services, startTime, endTime, favoritesOnly), signal),
         enabled,
@@ -131,7 +131,7 @@ export function useStreams({ tags, services, startTime, endTime, favoritesOnly, 
         streams: freeze.visible,
         newStreamsCount: freeze.pendingNewIds.length,
         scrollToken: freeze.scrollToken,
-        isLoadingMore, hasMoreStreams, refresh, updateStream, clearStreams, loadMore,
+        isLoadingMore, isError, hasMoreStreams, refresh, updateStream, clearStreams, loadMore,
         acceptNew, onActivity,
     };
 }

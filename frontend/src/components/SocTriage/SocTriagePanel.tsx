@@ -1,3 +1,4 @@
+import { Button } from '../Kuif/Button';
 // SOC triage panel for one stream: manual trigger, queue/result state and
 // revision history. All model and operator strings render as React text
 // nodes (default escaping, never dangerouslySetInnerHTML). Recommended
@@ -126,16 +127,16 @@ export function SocTriagePanel({ streamId }: { streamId: number }) {
 
     return (
         <span className="soc-panel">
-            <button
+            <Button mode="secondary"
                 className={`soc-trigger ${busy ? 'soc-busy' : ''}`}
                 onClick={() => submit(false)}
                 disabled={busy}
                 title="Поставить стрим в очередь LLM-триажа (без JEV; результат информационный)"
             >
                 SOC: {busy ? '...' : 'триаж'}
-            </button>
+            </Button>
             {latest && (
-                <button
+                <Button mode="secondary"
                     className={`soc-verdict-badge ${socVerdictClass(latest.verdict)}`}
                     onClick={() => openDetail(latest.id)}
                     title={`Ревизия до пакета #${latest.stream_revision}, модель ${latest.model}`}
@@ -144,26 +145,26 @@ export function SocTriagePanel({ streamId }: { streamId: number }) {
                     <span className="soc-verdict-meta">
                         conf {Math.round(latest.confidence * 100)}% · sev {latest.severity} · {formatSocTime(latest.created_at_unix)}
                     </span>
-                </button>
+                </Button>
             )}
             {results.length > 1 && (
-                <button
+                <Button mode="tertiary"
                     className="soc-history-toggle"
                     onClick={() => setHistoryOpen(v => !v)}
                     title={`История результатов (${results.length})`}
                 >
                     {historyOpen ? 'скрыть историю' : `история (${results.length})`}
-                </button>
+                </Button>
             )}
             {historyOpen && (
                 <div className="soc-history">
                     {results.map(r => (
-                        <button key={r.id} className="soc-history-row" onClick={() => openDetail(r.id)}>
+                        <Button mode="secondary" key={r.id} className="soc-history-row" onClick={() => openDetail(r.id)}>
                             <span className={`soc-history-dot ${socVerdictClass(r.verdict)}`} />
                             <span className="soc-history-verdict">{VERDICT_LABELS[r.verdict] ?? r.verdict}</span>
                             <span className="soc-history-rev">ревизия #{r.stream_revision}</span>
                             <span className="soc-history-time">{formatSocTime(r.created_at_unix)}</span>
-                        </button>
+                        </Button>
                     ))}
                 </div>
             )}
@@ -185,7 +186,7 @@ function ResultDetailModal({ result, onClose }: { result: SocResult; onClose: ()
                     <span className="soc-modal-title">
                         Стрим #{result.stream_id} · результат #{result.id} · ревизия #{result.stream_revision} · {formatSocTime(result.created_at_unix)}
                     </span>
-                    <button className="soc-modal-close" onClick={onClose}>✕</button>
+                    <Button mode="tertiary" className="soc-modal-close" onClick={onClose}>✕</Button>
                 </div>
 
                 <div className="soc-modal-grid">

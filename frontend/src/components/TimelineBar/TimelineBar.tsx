@@ -1,3 +1,4 @@
+import { Button } from '../Kuif/Button';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
@@ -335,6 +336,7 @@ export function TimelineBar({ onSelect, onClear, clearRef }: TimelineBarProps) {
     return (
         <>
             <div className={`timeline-bar-wrapper${collapsed ? ' collapsed' : ''}`}>
+                <div className="timeline-caption"><strong>Traffic over time</strong><span>Drag to select a time range</span></div>
                 <div
                     className="timeline-bar-container"
                     ref={chartRef}
@@ -343,10 +345,10 @@ export function TimelineBar({ onSelect, onClear, clearRef }: TimelineBarProps) {
                     onMouseLeave={handleChartMouseLeave}
                 >
                     <div className="timeline-bar-controls" onMouseDown={e => e.stopPropagation()}>
-                        <button className="timeline-bar-scroll" onClick={scrollLeft} title="Scroll left 5 min">◀</button>
-                        {!isLive && <button className="timeline-bar-live" onClick={resetToLive} title="Reset to live">Live</button>}
-                        <button className="timeline-bar-scroll" onClick={scrollRight} title="Scroll right 5 min">▶</button>
-                        <button className="timeline-bar-toggle" onClick={toggleCollapsed} title="Collapse timeline">▲</button>
+                        <Button mode="secondary" className="timeline-bar-scroll" onClick={scrollLeft} title="Scroll left 5 min" aria-label="Previous 5 minutes">−5m</Button>
+                        {!isLive && <Button mode="secondary" className="timeline-bar-live" onClick={resetToLive} title="Reset to live">Live</Button>}
+                        <Button mode="secondary" className="timeline-bar-scroll" onClick={scrollRight} title="Scroll right 5 min" aria-label="Next 5 minutes">+5m</Button>
+                        <Button mode="tertiary" className="timeline-bar-toggle" onClick={toggleCollapsed} title="Collapse timeline">▲</Button>
                     </div>
 
                     <div className="timeline-bar-chart">
@@ -436,7 +438,7 @@ export function TimelineBar({ onSelect, onClear, clearRef }: TimelineBarProps) {
 
             {collapsed && (
                 <div className="timeline-bar-expand-btn">
-                    <button onClick={toggleCollapsed}>▼ Timeline</button>
+                    <Button mode="secondary" onClick={toggleCollapsed}>▼ Timeline</Button>
                 </div>
             )}
 

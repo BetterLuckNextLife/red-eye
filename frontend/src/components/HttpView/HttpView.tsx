@@ -1,3 +1,4 @@
+import { Button } from '../Kuif/Button';
 import { useState, useEffect } from 'react';
 import './HttpView.css';
 
@@ -140,7 +141,7 @@ export default function HttpView({ streamId, onStreamNavigate }: Props) {
             {searchFilters.map((f, i) => (
               <span key={i} className="search-chip">
                 {f.name}: {f.value.length > 30 ? f.value.slice(0, 30) + '...' : f.value}
-                <button onClick={() => removeSearchFilter(i)}>✕</button>
+                <Button mode="secondary" onClick={() => removeSearchFilter(i)}>✕</Button>
               </span>
             ))}
           </div>
@@ -152,13 +153,13 @@ export default function HttpView({ streamId, onStreamNavigate }: Props) {
           {searchResults && searchResults.stream_ids.length > 0 && (
             <div className="search-stream-list">
               {searchResults.stream_ids.slice(0, 20).map(sid => (
-                <button
+                <Button mode="secondary"
                   key={sid}
                   className="search-stream-link"
                   onClick={() => onStreamNavigate?.(sid)}
                 >
                   #{sid}
-                </button>
+                </Button>
               ))}
               {searchResults.stream_ids.length > 20 && (
                 <span className="text-muted">
@@ -209,7 +210,7 @@ export default function HttpView({ streamId, onStreamNavigate }: Props) {
                     <div key={h.id} className="http-header-row">
                       <span className="header-name">{h.name}:</span>
                       <span className="header-value">{h.value}</span>
-                      <button
+                      <Button mode="secondary"
                         className="search-btn"
                         title={`Найти стримы с ${h.name}: ${h.value}`}
                         onClick={(e) => {
@@ -218,18 +219,18 @@ export default function HttpView({ streamId, onStreamNavigate }: Props) {
                         }}
                       >
                         🔍
-                      </button>
+                      </Button>
                     </div>
                   ))}
                 </div>
                 {msg.is_request && (
                   <div className="http-actions">
-                    <button
+                    <Button mode="secondary"
                       className="curl-btn"
                       onClick={() => copyToClipboard(generateCurl(msg, headers[msg.id]))}
                     >
                       CURL
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>

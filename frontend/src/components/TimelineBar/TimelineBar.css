@@ -40,12 +40,6 @@
     transition: color 0.2s;
 }
 
-.timeline-bar-controls button:focus,
-.timeline-bar-controls button:focus-visible {
-    outline: none;
-    box-shadow: none;
-}
-
 .timeline-bar-toggle:hover,
 .timeline-bar-scroll:hover,
 .timeline-bar-live:hover {
@@ -108,9 +102,6 @@
     position: absolute;
     top: 0;
     bottom: 22px;
-    background: var(--re-accent-soft);
-    border-left: 2px solid var(--re-accent);
-    border-right: 2px solid var(--re-accent);
     pointer-events: none;
 }
 
@@ -147,18 +138,7 @@
 }
 
 .timeline-bar-expand-btn button {
-    background: var(--re-bg-card) !important;
-    border: 1px solid var(--re-border) !important;
-    border-radius: 0 0 6px 6px;
-    color: var(--re-text-dim);
     cursor: pointer;
-    font-size: 10px;
-    padding: 1px 16px !important;
-    transition: color 0.2s;
-}
-
-.timeline-bar-expand-btn button:hover {
-    color: var(--re-accent);
 }
 
 /* ---------- hover tooltip ---------- */

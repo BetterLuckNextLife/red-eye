@@ -1,6 +1,6 @@
 .MainPage {
-    width: 100vw;
-    margin-top: 130px;
+    width: 100%;
+    margin-top: var(--re-header-height);
     padding: 20px 30px;
     box-sizing: border-box;
 }
@@ -17,7 +17,7 @@
     background: var(--re-bg-deep);
     border-radius: 8px;
     padding: 16px 20px;
-    border-left: 3px solid var(--re-accent);
+    border-left: 1px solid var(--re-border);
 }
 
 .stat-value {
@@ -70,7 +70,7 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
     padding-bottom: 10px;
-    border-bottom: 2px solid var(--re-accent);
+    border-bottom: 1px solid var(--re-border);
 }
 
 /* Tag Metrics */
@@ -237,7 +237,7 @@
     border-radius: 8px;
     padding: 14px 16px;
     margin-bottom: 20px;
-    border-left: 3px solid var(--re-accent);
+    border-left: 1px solid var(--re-border);
 }
 
 .flag-balance-title {
@@ -247,7 +247,7 @@
     letter-spacing: 0.5px;
     padding-bottom: 10px;
     margin-bottom: 10px;
-    border-bottom: 2px solid var(--re-accent);
+    border-bottom: 1px solid var(--re-border);
 }
 
 .flag-balance-table {
@@ -320,13 +320,4 @@ body:has(.eye__apple__focus) .tag-metric-count {
 
 body:has(.eye__apple__focus) .sparkline polyline {
     stroke: var(--re-danger);
-}
-
-#root:has(div.MainPage) .header {
-    transition: 0.3s;
-    border-bottom: solid 3px var(--re-accent);
-}
-
-#root:has(div.MainPage):has(.eye__apple__focus) .header {
-    border-bottom: solid 3px var(--re-danger);
 }

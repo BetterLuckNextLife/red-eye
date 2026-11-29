@@ -1,3 +1,6 @@
+import { EmptyState } from '../../components/Kuif/Workspace';
+import { Transit } from '../../PagesProvider';
+import { Button } from '../../components/Kuif/Button';
 import { useCallback, CSSProperties } from "react";
 import './PacketsPage.css'
 import { useState, useEffect, useRef, useMemo } from 'react';
@@ -165,6 +168,7 @@ export function PacketsPage() {
         newStreamsCount,
         scrollToken,
         isLoadingMore,
+        isError: streamsError,
         hasMoreStreams,
         updateStream,
         clearStreams,
@@ -799,14 +803,15 @@ export function PacketsPage() {
     return (
         <div className="packetsPage">
             <div className="filterTape">
+                <div className="pane-heading"><span className="pane-step">1</span><div><h2>Filter traffic</h2><p>Narrow by service or tag</p></div></div>
                 <div className="filter-buttons-row">
-                    <button
+                    <Button mode="secondary"
                       className={`filter-action-btn ${showFavoritesOnly ? 'filter-action-btn--active' : ''}`}
                       onClick={() => setShowFavoritesOnly(prev => !prev)}
                     >
                       ★ Избранные
-                    </button>
-                    <button className="filter-action-btn" onClick={() => {
+                    </Button>
+                    <Button mode="tertiary" className="filter-action-btn" onClick={() => {
                         // Full reset: filters, favorites, time range AND the
                         // header/path search — leaving the latter behind made
                         // the button look broken ("reset doesn't reset").
@@ -817,18 +822,22 @@ export function PacketsPage() {
                         setScopedFilter(null);
                     }}>
                         Сброс
-                    </button>
+                    </Button>
                 </div>
                 {(usedTags.length > 0 || usedServices.length > 0) && (
                     <div className={`filter-mode-badge ${filterMode === 'or' ? 'filter-mode-or' : 'filter-mode-and'}`}>
                         {filterMode === 'or' ? 'OR' : 'AND'}
                     </div>
                 )}
+                <h3 className="filter-section-heading">Tags</h3>
+                {tagsArray.length === 0 && <p className="filter-hint">Tags appear when a detection rule matches traffic.</p>}
                 <div className={`tag-filter d-inline-block${filterMode === 'or' ? ' filter-or-mode' : ''}`}>
                     {tagsArray.map((service) => {
                         return < ServiceCard key={service.id} service={service} onTagClick={handleTagClick}/>
                     })}
                     </div>
+                <h3 className="filter-section-heading">Services</h3>
+                {servicesArray.length === 0 && <p className="filter-hint">No services available. <Transit to="/settings">Configure services</Transit></p>}
                 <div className={`service-filter d-inline-block${filterMode === 'or' ? ' filter-or-mode' : ''}`}>
                     {servicesArray.map((service) => {
                         return < ServiceCard key={service.id} service={service} onTagClick={handleServiceClick}/>
@@ -836,6 +845,7 @@ export function PacketsPage() {
                 </div>
             </div>
             <div className="streams-wrapper">
+                <div className="pane-heading"><span className="pane-step">2</span><div><h2>Streams</h2><p>Select a connection to inspect</p></div></div>
                 <TimelineBar
                     onSelect={(start, end) => { setStartTime(Math.floor(start)); setEndTime(Math.ceil(end)); }}
                     onClear={clearTimeSelection}
@@ -845,19 +855,19 @@ export function PacketsPage() {
                     Live = batched auto-follow; Update applies what piled up
                     while Live was off (badge shows how much). */}
                 <div className="packets-live-strip">
-                    <button
+                    <Button mode="tertiary"
                         className={`merge-toggle-btn ${liveEnabled ? 'active' : ''}`}
                         onClick={() => setLiveEnabled(prev => !prev)}
                         title={liveEnabled ? 'Автообновление включено: стримы и пакеты обновляются пачками' : 'Автообновление выключено — нажмите Update, чтобы применить накопленное'}
                     >
                         {liveEnabled ? '● Live' : '○ Live'}
-                    </button>
-                    <button className="toolbar-btn" onClick={handleManualUpdate} title="Обновить вручную (применить накопленное)">
+                    </Button>
+                    <Button mode="secondary" className="toolbar-btn" onClick={handleManualUpdate} title="Обновить вручную (применить накопленное)">
                         ⟳ Update
                         {!liveEnabled && newStreamsCount > 0 && (
                             <span className="live-strip-badge">{newStreamsCount}</span>
                         )}
-                    </button>
+                    </Button>
                 </div>
                 {/* Filter indicator — above scroll area */}
                 {(usedTags.length > 0 || usedServices.length > 0 || headerFilters.length > 0 || startTime != null || showFavoritesOnly) && (
@@ -866,7 +876,7 @@ export function PacketsPage() {
                         {startTime != null && (
                             <div style={{ color: 'var(--re-text-secondary)', fontSize: '11px', marginTop: '4px' }}>
                                 {new Date(startTime * 1000).toLocaleTimeString()} — {new Date(endTime! * 1000).toLocaleTimeString()}
-                                <button onClick={clearTimeSelection} style={{ background: 'none', border: 'none', color: 'var(--re-text-muted)', cursor: 'pointer', marginLeft: '6px', fontSize: '11px', padding: '0' }}>✕</button>
+                                <Button mode="secondary" onClick={clearTimeSelection} style={{ cursor: 'pointer', marginLeft: '6px' }}>✕</Button>
                             </div>
                         )}
                         {headerFilters.length > 0 && (
@@ -874,7 +884,7 @@ export function PacketsPage() {
                                 {headerFilters.map((f, i) => (
                                     <span key={i} className="filter-indicator-chip" style={f.exclude ? { borderColor: 'var(--re-text-dim)' } : undefined}>
                                         {f.exclude ? '⊘ ' : ''}{f.name}: {f.value.length > 25 ? f.value.slice(0, 25) + '...' : f.value}
-                                        <button onClick={() => removeHeaderFilter(i)}>✕</button>
+                                        <Button mode="secondary" onClick={() => removeHeaderFilter(i)}>✕</Button>
                                     </span>
                                 ))}
                             </div>
@@ -883,14 +893,14 @@ export function PacketsPage() {
                             <div className="filter-indicator-chips">
                                 <span className="filter-indicator-chip">
                                     сервис #{scopedFilter.serviceId}{scopedFilter.agentId ? ` (${scopedFilter.agentId})` : ''} точное совпадение
-                                    <button onClick={() => setScopedFilter(null)}>x</button>
+                                    <Button mode="secondary" onClick={() => setScopedFilter(null)}>x</Button>
                                 </span>
                             </div>
                         )}
                         {headerFilters.length > 0 && (
-                            <button className="filter-clear-btn" onClick={() => { setHeaderFilters([]); setHeaderSearchResults(null); setHeaderExcludeIds(new Set()); setScopedFilter(null); }}>
+                            <Button mode="secondary" className="filter-clear-btn" onClick={() => { setHeaderFilters([]); setHeaderSearchResults(null); setHeaderExcludeIds(new Set()); setScopedFilter(null); }}>
                                 Сбросить HTTP фильтры
-                            </button>
+                            </Button>
                         )}
                     </div>
                 )}
@@ -919,14 +929,14 @@ export function PacketsPage() {
                             Все стримы загружены
                         </div>
                     )}
-                    {headerSearchResults && filteredStreams.length === 0 && (
-                        <div style={{ padding: '20px', textAlign: 'center', color: '#888' }}>
-                            Нет стримов по заданным фильтрам
-                        </div>
+                    {!isLoadingMore && filteredStreams.length === 0 && (
+                        <EmptyState title={streamsError ? "Could not load streams" : "No streams to display"} description={streamsError ? "Check the connection and use Update to try again." : "Adjust the time range or reset filters. If you have just started, connect an agent and configure its services."} />
                     )}
                 </div>{/* streams */}
             </div>{/* streams-wrapper */}
             <div className="packetData">
+                <div className="pane-heading"><span className="pane-step">3</span><div><h2>Packet inspector</h2><p>Payload, protocol and stream details</p></div></div>
+                {selectedStreamIds.length === 0 && <EmptyState title="Select a stream" description="Choose a connection from the middle pane to inspect its packets, search the payload, or export traffic." />}
                 {packetData.length > 0 && (
                     <div className="packet-toolbar">
                         <div className="toolbar-left">
@@ -937,13 +947,13 @@ export function PacketsPage() {
                                 <NotImplemented label="SOC Triage" />
                             )}
                             <div className="stream-info-wrap">
-                                <button
+                                <Button mode="secondary"
                                     className="toolbar-btn"
                                     onClick={() => setStreamInfoOpen(v => !v)}
                                     title="Информация о выбранных стримах (src/dst, порт сервиса)"
                                 >
                                     ⓘ Info
-                                </button>
+                                </Button>
                                 {streamInfoOpen && (
                                     <>
                                         <div className="stream-info-backdrop" onClick={() => setStreamInfoOpen(false)} />
@@ -968,56 +978,56 @@ export function PacketsPage() {
                             {isMultiSelect && (
                                 <span style={{ fontSize: '11px', color: 'var(--re-text-muted)', marginRight: '4px' }}>{selectedStreamIds.length} streams</span>
                             )}
-                            <button
+                            <Button mode="tertiary"
                                 className={`merge-toggle-btn ${shouldMerge ? 'active' : ''}`}
                                 onClick={() => setMergeOverride(shouldMerge ? false : true)}
                                 title={shouldMerge ? 'Показать отдельные TCP-сегменты' : 'Склеить соседние пакеты'}
                             >
                                 {shouldMerge ? 'Склейка вкл' : 'Склейка выкл'}
-                            </button>
+                            </Button>
                             {mergeOverride !== null && (
-                                <button className="merge-reset-btn" onClick={() => setMergeOverride(null)}>авто</button>
+                                <Button mode="secondary" className="merge-reset-btn" onClick={() => setMergeOverride(null)}>авто</Button>
                             )}
                         </div>
                         <div className="toolbar-right">
                             {showFavoritesOnly && isMultiSelect && (
-                                <button
+                                <Button mode="secondary"
                                     className="toolbar-btn"
                                     onClick={bulkUnstarSelected}
                                     title="Снять избранное со всех выбранных (сохранённые копии удаляются фоном)"
                                 >
                                     ✩ Снять избранное ({selectedStreamIds.length})
-                                </button>
+                                </Button>
                             )}
-                            <button
+                            <Button mode="secondary"
                                 className="toolbar-btn"
                                 onClick={shareStream}
                                 title="Скопировать ссылку на выбранные стримы (MCP get_selected_streams)"
                             >
                                 {shareCopied ? '✓ Скопировано' : 'Share'}
-                            </button>
+                            </Button>
                             {shareNote && (
                                 <span style={{ fontSize: '11px', color: 'var(--re-text-secondary)', marginRight: '4px' }}>
                                     {shareNote}
                                 </span>
                             )}
                             <div className="export-dropdown">
-                                <button className="toolbar-btn" onClick={() => setExportMenuOpen(!exportMenuOpen)}>
+                                <Button mode="secondary" className="toolbar-btn" onClick={() => setExportMenuOpen(!exportMenuOpen)}>
                                     Export ▾
-                                </button>
+                                </Button>
                                 {exportMenuOpen && (
                                     <div className="export-menu">
-                                        <button onClick={() => { copyText(exportPwntools()); setExportMenuOpen(false); }}>
+                                        <Button mode="secondary" onClick={() => { copyText(exportPwntools()); setExportMenuOpen(false); }}>
                                             pwntools
-                                        </button>
+                                        </Button>
                                         {selectedStreamL7 === 'http1' && (
                                             <>
-                                                <button onClick={() => { copyText(exportRequests()); setExportMenuOpen(false); }}>
+                                                <Button mode="secondary" onClick={() => { copyText(exportRequests()); setExportMenuOpen(false); }}>
                                                     requests
-                                                </button>
-                                                <button onClick={() => { copyText(exportCurl()); setExportMenuOpen(false); }}>
+                                                </Button>
+                                                <Button mode="secondary" onClick={() => { copyText(exportCurl()); setExportMenuOpen(false); }}>
                                                     curl
-                                                </button>
+                                                </Button>
                                             </>
                                         )}
                                     </div>

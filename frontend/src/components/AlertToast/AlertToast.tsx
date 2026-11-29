@@ -1,3 +1,4 @@
+import { Button } from '../Kuif/Button';
 import { useState, useEffect, useRef } from 'react';
 import { subscribeWs } from '../../lib/wsBus';
 import { isAiVerdictEvent } from '../../lib/aiVerdict';
@@ -97,7 +98,7 @@ export default function AlertToast() {
                         <span className="alert-toast-tag">{t.tag_name}</span>
                         <span className="alert-toast-detail">{t.detail}</span>
                     </div>
-                    <button className="alert-toast-close" onClick={(e) => { e.stopPropagation(); removeToast(t.id); }}>✕</button>
+                    <Button mode="tertiary" className="alert-toast-close" onClick={(e) => { e.stopPropagation(); removeToast(t.id); }}>✕</Button>
                 </div>
             ))}
         </div>

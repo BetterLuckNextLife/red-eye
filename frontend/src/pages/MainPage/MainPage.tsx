@@ -1,3 +1,5 @@
+import { Transit } from '../../PagesProvider';
+import { Card } from '@kaspersky/hexa-ui/card';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
 import './MainPage.css';
@@ -113,7 +115,7 @@ export function MainPage() {
         const points = data.map((v, i) => `${i * step},${h - (v / max) * h}`).join(' ');
         return (
             <svg width={w} height={h} className="sparkline">
-                <polyline points={points} fill="none" stroke="#646cff" strokeWidth="1.5" />
+                <polyline points={points} fill="none" stroke="var(--re-accent)" strokeWidth="1.5" />
             </svg>
         );
     };
@@ -122,37 +124,39 @@ export function MainPage() {
 
     return (
         <div className="MainPage">
+            <div className="page-heading workspace-heading"><div><h1>Dashboard</h1><p>Traffic, detections and collection agents at a glance.</p></div><Transit to="/packets">Investigate traffic →</Transit></div>
+            {agents.length === 0 && <div className="setup-guide"><div><strong>Start collecting traffic</strong><p>Connect an agent to your host, then configure the service ports you want to inspect.</p></div><div className="setup-guide-links"><Transit to="/agents">1. Connect an agent →</Transit><Transit to="/settings">2. Configure services →</Transit></div></div>}
             {/* Stats Row */}
             <div className="stats-row">
-                <div className="stat-card">
+                <Card className="stat-card">
                     <div className="stat-value">{onlineAgents.length}<span className="stat-total">/{agents.length}</span></div>
                     <div className="stat-label">Агенты онлайн</div>
-                </div>
-                <div className="stat-card">
+                </Card>
+                <Card className="stat-card">
                     <div className="stat-value">{totalProxyRules}</div>
                     <div className="stat-label">Proxy правила</div>
-                </div>
-                <div className="stat-card">
+                </Card>
+                <Card className="stat-card">
                     <div className="stat-value">{totalFilters}</div>
                     <div className="stat-label">Активных фильтров</div>
-                </div>
-                <div className="stat-card">
+                </Card>
+                <Card className="stat-card">
                     <div className={`stat-value ${farmActive ? 'stat-active' : 'stat-inactive'}`}>
                         {farmActive ? 'ON' : 'OFF'}
                     </div>
                     <div className="stat-label">Flag Farm</div>
-                </div>
-                <div className="stat-card">
+                </Card>
+                <Card className="stat-card">
                     <div className="stat-value">
                         {packetsPerMin !== null ? packetsPerMin : '—'}
                     </div>
                     <div className="stat-label">Пакеты/мин</div>
-                </div>
+                </Card>
             </div>
 
             {/* Flag Balance */}
             {flagBalance.length > 0 && (
-                <div className="flag-balance-card">
+                <Card className="flag-balance-card">
                     <div className="flag-balance-title">Флаг баланс (5 мин)</div>
                     <table className="flag-balance-table">
                         <thead>
@@ -181,12 +185,12 @@ export function MainPage() {
                             })}
                         </tbody>
                     </table>
-                </div>
+                </Card>
             )}
 
             <div className="dashboard-columns">
                 {/* Tag Metrics */}
-                <div className="dashboard-column">
+                <Card className="dashboard-column">
                     <h3 className="dashboard-section-title">Активность тегов (30 мин)</h3>
                     {sortedTags.length > 0 ? (
                         <div className="tag-metrics-list">
@@ -201,17 +205,17 @@ export function MainPage() {
                     ) : (
                         <div className="empty-state">Нет срабатываний</div>
                     )}
-                </div>
+                </Card>
 
                 {/* Recent Streams */}
-                <div className="dashboard-column">
+                <Card className="dashboard-column">
                     <h3 className="dashboard-section-title">Последние стримы</h3>
                     {streams.length > 0 ? (
                         <div className="recent-streams-list">
                             {streams.map(s => (
                                 <div key={s.id} className="recent-stream-row">
                                     <div className="recent-stream-info">
-                                        <span className="recent-stream-service">{s.service_name}</span>
+                                        <a href={`/packets?streams=${s.id}`} className="recent-stream-service" title="Inspect stream">{s.service_name}</a>
                                         {s.l7_protocol !== 'unknown' && (
                                             <span className="badge info-badge" style={{ fontSize: '10px', padding: '1px 5px' }}>
                                                 {s.l7_protocol}
@@ -233,10 +237,10 @@ export function MainPage() {
                     ) : (
                         <div className="empty-state">Нет стримов</div>
                     )}
-                </div>
+                </Card>
 
                 {/* Agents */}
-                <div className="dashboard-column">
+                <Card className="dashboard-column">
                     <h3 className="dashboard-section-title">Агенты</h3>
                     {agents.map(a => (
                         <div key={a.agent_id} className="agent-summary-row">
@@ -257,7 +261,7 @@ export function MainPage() {
                         </div>
                     ))}
                     {agents.length === 0 && <div className="empty-state">Нет агентов</div>}
-                </div>
+                </Card>
             </div>
         </div>
     );

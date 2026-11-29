@@ -1,11 +1,6 @@
-#root:has(div.AiPage) .header {
-    transition: 0.3s;
-    border-bottom: solid 3px var(--re-accent);
-}
 
-#root:has(div.AiPage):has(.eye__apple__focus) .header {
-    border-bottom: solid 3px var(--re-danger);
-}
+
+
 
 /* html and body never scroll: the page box owns the scroll under the fixed header. */
 .AiPage {
@@ -14,9 +9,9 @@
     --ai-soft: #aaa;
     --ai-primary-hover: #464ee0;
 
-    width: 100vw;
-    height: calc(100vh - 130px);
-    margin-top: 130px;
+    width: 100%;
+    height: calc(100vh - var(--re-header-height));
+    margin-top: var(--re-header-height);
     overflow-y: auto;
     color: var(--re-text);
     font-size: 13px;
@@ -38,7 +33,7 @@
     display: flex;
     flex-direction: column;
     background-color: var(--re-bg);
-    border-right: solid 3px var(--re-accent);
+    border-right: 1px solid var(--re-border);
 }
 
 .ai-col:last-child {
@@ -53,7 +48,7 @@
     padding: 15px 20px;
     min-height: 70px;
     flex-shrink: 0;
-    border-bottom: solid 2px var(--re-accent);
+    border-bottom: 1px solid var(--re-border);
 }
 
 .ai-col-header h2 {
@@ -117,7 +112,7 @@
 
     .ai-col {
         border-right: none;
-        border-bottom: solid 3px var(--re-accent);
+        border-bottom: 1px solid var(--re-border);
     }
 
     .ai-col:last-child {
@@ -223,7 +218,6 @@
 
 .ai-check input {
     width: 16px;
-    height: 16px;
     margin: 0;
     flex-shrink: 0;
     accent-color: var(--re-accent);
@@ -243,100 +237,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 34px;
-    padding: 6px 12px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.3;
     white-space: nowrap;
-    color: var(--re-text);
-    background-color: var(--re-bg-card);
-    border: 1px solid transparent;
-    border-radius: 8px;
     cursor: pointer;
-    transition: border-color 0.15s, background-color 0.15s, color 0.15s, border-radius 0.2s;
-}
-
-.ai-btn:hover:not(:disabled) {
-    border-color: var(--re-accent);
 }
 
 .ai-btn:disabled {
-    opacity: 0.45;
     cursor: not-allowed;
-}
-
-.ai-btn--pill {
-    padding: 8px 16px;
-    font-size: 14px;
-    border-radius: 20px;
-}
-
-.ai-btn--pill:hover:not(:disabled) {
-    border-radius: 10px;
-}
-
-.ai-btn--ghost {
-    min-height: 0;
-    padding: 4px 8px;
-    border-radius: 4px;
-    color: var(--ai-soft);
-    background: none;
-}
-
-.ai-btn--primary {
-    color: #fff;
-    background-color: var(--re-accent-hover);
-}
-
-.ai-btn--primary:hover:not(:disabled) {
-    border-color: transparent;
-    background-color: var(--ai-primary-hover);
-}
-
-.ai-btn--ghost:hover:not(:disabled) {
-    color: var(--re-error);
-    border-color: var(--re-error);
-}
-
-.ai-btn--danger {
-    color: var(--re-error);
-    background: none;
-}
-
-#root:has(div.eye__apple__focus) .ai-btn:hover:not(:disabled) {
-    border-color: var(--re-danger);
-}
-
-#root:has(div.eye__apple__focus) .ai-btn--ghost:hover:not(:disabled) {
-    border-color: var(--re-danger);
-    color: var(--re-danger);
-}
-
-#root:has(div.eye__apple__focus) .ai-btn--primary {
-    background-color: var(--re-danger);
-}
-
-#root:has(div.eye__apple__focus) .ai-btn--primary:hover:not(:disabled) {
-    background-color: var(--re-danger-hover);
-}
-
-.ai-btn:focus-visible,
-.ai-toggle:focus-visible,
-.ai-input:focus-visible,
-.ai-select:focus-visible,
-.ai-check input:focus-visible {
-    outline: 2px solid var(--re-accent);
-    outline-offset: 2px;
-}
-
-#root:has(div.eye__apple__focus) .ai-btn:focus-visible,
-#root:has(div.eye__apple__focus) .ai-toggle:focus-visible,
-#root:has(div.eye__apple__focus) .ai-input:focus-visible,
-#root:has(div.eye__apple__focus) .ai-select:focus-visible,
-#root:has(div.eye__apple__focus) .ai-check input:focus-visible {
-    outline-color: var(--re-danger);
 }
 
 .ai-tokens {
@@ -430,30 +336,14 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 2px 0;
-    font-family: inherit;
-    font-size: 13px;
-    color: var(--re-text-secondary);
-    background: none;
-    border: none;
-    border-radius: 4px;
     cursor: pointer;
-    transition: color 0.15s;
 }
 
 .ai-toggle::before {
     content: '';
     width: 6px;
-    height: 6px;
     margin-top: -2px;
-    border-top: 1.5px solid currentColor;
-    border-right: 1.5px solid currentColor;
     transform: rotate(45deg);
-    transition: transform 0.2s;
-}
-
-.ai-toggle:hover {
-    color: var(--re-text);
 }
 
 .ai-toggle[aria-expanded="true"]::before,
@@ -506,42 +396,12 @@ form.ai-panel > * {
     flex: 1;
     box-sizing: border-box;
     min-width: 0;
-    height: 34px;
-    padding: 0 10px;
-    font-family: inherit;
-    font-size: 13px;
-    color: var(--re-text);
-    background-color: var(--re-bg-input);
-    border: 1px solid transparent;
-    border-radius: 8px;
     caret-color: var(--re-accent);
-    transition: border-color 0.15s, padding-right 0.15s;
-}
-
-.ai-input::placeholder {
-    color: var(--re-text-muted);
-}
-
-.ai-input:hover {
-    border-color: var(--re-border);
-}
-
-.ai-input:focus {
-    outline: none;
-    border-color: var(--re-accent);
 }
 
 .ai-select {
     box-sizing: border-box;
-    height: 34px;
     min-width: 160px;
-    padding: 0 26px 0 10px;
-    font-family: inherit;
-    font-size: 13px;
-    color: var(--re-text);
-    background-color: var(--re-bg-input);
-    border: 1px solid transparent;
-    border-radius: 8px;
     cursor: pointer;
 }
 
@@ -549,16 +409,6 @@ form.ai-panel > * {
     flex: none;
     width: 64px;
     min-width: 0;
-}
-
-.ai-select:focus {
-    outline: none;
-    border-color: var(--re-accent);
-}
-
-#root:has(div.eye__apple__focus) .ai-input:focus,
-#root:has(div.eye__apple__focus) .ai-select:focus {
-    border-color: var(--re-danger);
 }
 
 .ai-field-action {
@@ -571,20 +421,11 @@ form.ai-panel > * {
 }
 
 /* The inline action sits over the field's trailing edge; text steps aside for it. */
-.ai-field-control:has(> .ai-field-action .ai-btn) .ai-input {
-    padding-right: 92px;
-}
 
 .ai-field-action--flow {
     position: static;
     align-items: center;
     transform: none;
-}
-
-.ai-btn--inline {
-    min-height: 0;
-    padding: 3px 10px;
-    font-size: 12px;
 }
 
 .ai-value {

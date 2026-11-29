@@ -1,3 +1,5 @@
+import { Button } from '../../components/Kuif/Button';
+import { Checkbox } from '@kaspersky/hexa-ui/checkbox';
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { apiFetch, errorMessage } from '../../lib/api';
 import { formatSeen, socState } from '../../lib/aiStatus';
@@ -32,9 +34,9 @@ function CredentialRow({ label, configured, busy, onGenerate }: {
             <span className="ai-field-label">{label}</span>
             <div className="ai-field-control ai-field-control--row">
                 <span className={configured ? 'ai-value' : 'ai-value ai-value--empty'}>{configured ? 'задан' : 'нет'}</span>
-                <button type="button" className="ai-btn" onClick={onGenerate} disabled={busy}>
+                <Button mode="secondary" type="button" className="ai-btn" onClick={onGenerate} disabled={busy}>
                     {configured ? 'Сменить' : 'Создать'}
-                </button>
+                </Button>
             </div>
         </div>
     );
@@ -163,14 +165,14 @@ export function SocColumn() {
     let action: ReactNode = null;
     if (status) {
         action = (
-            <button
+            <Button mode="secondary"
                 type="button"
                 className="ai-btn ai-btn--pill"
                 onClick={() => setEnabled(!status.enabled)}
                 disabled={form.busy}
             >
                 {status.enabled ? 'Выключить' : 'Включить'}
-            </button>
+            </Button>
         );
     }
 
@@ -181,8 +183,8 @@ export function SocColumn() {
             <StateLine view={status ? socState(status) : null} unreachable={unreachable} />
 
             <label className={socOn ? 'ai-check' : 'ai-check ai-check--locked'} title={socOn ? undefined : 'Сначала включите триаж'}>
-                <input
-                    type="checkbox"
+                <Checkbox
+
                     checked={!!status?.auto_enabled}
                     disabled={!socOn || form.busy}
                     onChange={e => setAuto(e.target.checked)}

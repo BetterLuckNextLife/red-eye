@@ -1,3 +1,10 @@
+import { Tabs } from '@kaspersky/hexa-ui/tabs';
+import { PageHeading, EmptyState } from '../../components/Kuif/Workspace';
+import { Modal } from '../../components/Kuif/Modal';
+import { Select } from '@kaspersky/hexa-ui/select';
+import { Button } from '../../components/Kuif/Button';
+import { Checkbox } from '@kaspersky/hexa-ui/checkbox';
+import { TextInput, Textarea } from '../../components/Kuif/Inputs';
 import './SettingsPage.css'
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -122,30 +129,30 @@ function FavoriteStorageBlock() {
             )}
             {FAVORITE_LIMIT_ROWS.map(row => (
                 <div key={row.key} className="setting-row" style={{ marginTop: '8px', flexDirection: 'column', alignItems: 'stretch' }}>
-                    <label style={{ fontSize: '12px', color: '#ccc' }}>{row.label}</label>
+                    <label style={{ fontSize: '12px', color: 'var(--re-text-secondary)' }}>{row.label}</label>
                     <div style={{ display: 'flex', gap: '6px', marginTop: '4px' }}>
-                        <input
+                        <TextInput
                             type="text"
                             inputMode="decimal"
                             value={values[row.key] ?? ''}
-                            onChange={(e) => setValues(v => ({ ...v, [row.key]: e.target.value }))}
+                            onChange={(e) => setValues(v => ({ ...v, [row.key]: e }))}
                             placeholder="0"
-                            style={{ flex: 1, padding: '8px 12px', background: '#1a1a1a', border: '1px solid transparent', borderRadius: '8px', color: 'white', fontSize: '13px' }}
+                            style={{ flex: 1 }}
                         />
-                        <select
+                        <Select
                             value={units[row.key] ?? 'B'}
-                            onChange={(e) => setUnits(u => ({ ...u, [row.key]: e.target.value as ByteUnit }))}
-                            style={{ padding: '8px 10px', background: '#1a1a1a', border: '1px solid transparent', borderRadius: '8px', color: 'white', fontSize: '13px' }}
+                            onChange={(e) => setUnits(u => ({ ...u, [row.key]: e as ByteUnit }))}
+
                         >
                             {BYTE_UNITS.map(u => (
-                                <option key={u.unit} value={u.unit}>{u.label}</option>
+                                <Select.Option key={u.unit} value={u.unit}>{u.label}</Select.Option>
                             ))}
-                        </select>
-                        <button className="add-btn" onClick={() => save(row.key)} style={{ fontSize: '12px', padding: '6px 14px' }}>
+                        </Select>
+                        <Button mode="primary" className="add-btn" onClick={() => save(row.key)} >
                             Сохранить
-                        </button>
+                        </Button>
                     </div>
-                    <p style={{ color: '#888', fontSize: '11px', margin: '4px 0 0' }}>{row.hint}</p>
+                    <p style={{ color: 'var(--re-text-muted)', fontSize: '11px', margin: '4px 0 0' }}>{row.hint}</p>
                 </div>
             ))}
             {error && <p style={{ color: '#e0606a', fontSize: '12px', margin: '8px 0 0' }}>{error}</p>}
@@ -347,7 +354,7 @@ export function SettingsPage() {
     const [serviceSyncNotice, setServiceSyncNotice] = useState<string | null>(null);
     // Open User-Agent listing drawer (one HTTP service at a time).
     const [uaService, setUaService] = useState<Service | null>(null);
-    
+
     // Filters state
     const [filters, setFilters] = useState<Filter[]>([]);
     const [filterModalOpen, setFilterModalOpen] = useState(false);
@@ -551,12 +558,12 @@ export function SettingsPage() {
 
     const deleteService = async (id: number) => {
         if (!confirm('Вы уверены, что хотите удалить этот сервис?')) return;
-        
+
         try {
             const response = await fetch(`${API_URL}/service/${id}`, {
                 method: 'DELETE'
             });
-            
+
             if (response.ok) {
                 await fetchServices();
             }
@@ -897,18 +904,19 @@ export function SettingsPage() {
     //     : null;
 
     return (
-        <div className="SettingsPage">
-            <div className="settings-columns">
+        <div className="SettingsPage"><PageHeading title="Settings" description="Define what to capture, how to detect threats, and how long to retain traffic." />
+            <Tabs className="settings-tabs" defaultActiveKey={window.location.hash === "#filters" ? "filters" : "services"} noMargin>
                 {/* Services Column */}
-                <div className="settings-column">
+                <Tabs.TabPane key="services" tab="Сервисы"><div className="settings-column">
                     <div className="column-header">
-                        <h2>Сервисы</h2>
+                        <div><h2>Сервисы</h2><p className="panel-description">Назначьте порты и протоколы, которые должны собирать агенты.</p></div>
                         <div className="header-actions">
-                            <button className="add-btn" onClick={() => openServiceModal()}>+ По порту</button>
-                            <button className="add-btn" onClick={openContainerModal}>+ По контейнеру</button>
+                            <Button mode="primary" className="add-btn" onClick={() => openServiceModal()}>+ По порту</Button>
+                            <Button mode="secondary" onClick={openContainerModal}>+ По контейнеру</Button>
                         </div>
                     </div>
                     <div className="items-list">
+                        {services.length === 0 && <EmptyState title="Добавьте первый сервис" description="Укажите порт вручную или выберите контейнер. Затем назначьте сервис агентам для сбора трафика." />}
                         {services.map((service) => (
                             <div key={service.id} className="settings-card">
                                 <div className="card-content">
@@ -938,32 +946,33 @@ export function SettingsPage() {
                                     </div>
                                 </div>
                                 <div className="card-actions">
-                                    <button onClick={() => openServiceModal(service)}>✎ Изменить</button>
+                                    <Button mode="secondary" onClick={() => openServiceModal(service)}>✎ Изменить</Button>
                                     {service.http_parse && (
-                                        <button onClick={() => setUaService(service)}>UA</button>
+                                        <Button mode="secondary" onClick={() => setUaService(service)}>UA</Button>
                                     )}
-                                    <button onClick={() => deleteService(service.id!)}>✕ Удалить</button>
+                                    <Button mode="dangerOutlined" onClick={() => deleteService(service.id!)}>✕ Удалить</Button>
                                 </div>
                             </div>
                         ))}
                     </div>
-                </div>
+                </div></Tabs.TabPane>
 
                 {/* Filters Column */}
-                <div className="settings-column">
+                <Tabs.TabPane key="filters" tab="Фильтры"><div className="settings-column">
                     <div className="column-header">
-                        <h2>Фильтры</h2>
-                        <button className="add-btn" onClick={() => openFilterModal()}>+ Добавить</button>
+                        <div><h2>Фильтры</h2><p className="panel-description">Помечайте интересующий трафик и задавайте правила блокировки.</p></div>
+                        <Button mode="primary" className="add-btn" onClick={() => openFilterModal()}>+ Добавить</Button>
                     </div>
                     <div className="items-list">
+                        {filters.length === 0 && <EmptyState title="Правила обнаружения не настроены" description="Добавьте фильтр по содержимому, IP-адресу или выражению, чтобы выделять нужные потоки." />}
                         {filters.map((filter) => (
                             <div key={filter.id} className="settings-card" style={{ opacity: filter.enabled ? 1 : 0.55 }}>
                                 <div className="card-content">
                                     <div className="filter-header">
                                         <h4>{filter.name}</h4>
-                                        <div 
+                                        <div
                                             className="filter-color-indicator"
-                                            style={{ 
+                                            style={{
                                                 backgroundColor: `hsl(${filter.color}, 100%, 50%)`,
                                                 color: `hsl(${filter.color}, 100%, 50%)`
                                             }}
@@ -1007,11 +1016,11 @@ export function SettingsPage() {
                                     </div>
                                 </div>
                                 <div className="card-actions">
-                                    <button onClick={() => toggleFilterEnabled(filter)}>
+                                    <Button mode="secondary" onClick={() => toggleFilterEnabled(filter)}>
                                         {filter.enabled ? '⏸ Выключить' : '▶ Включить'}
-                                    </button>
-                                    <button onClick={() => openFilterModal(filter)}>✎ Изменить</button>
-                                    <button onClick={() => deleteFilter(filter.id!)}>✕ Удалить</button>
+                                    </Button>
+                                    <Button mode="secondary" onClick={() => openFilterModal(filter)}>✎ Изменить</Button>
+                                    <Button mode="dangerOutlined" onClick={() => deleteFilter(filter.id!)}>✕ Удалить</Button>
                                 </div>
                             </div>
                         ))}
@@ -1027,18 +1036,18 @@ export function SettingsPage() {
                                             <span>
                                                 <span style={{ color: '#e05555' }}>{block.remote_ip}</span>
                                                 {' на '}
-                                                <span style={{ color: '#888' }}>{block.agent_id}</span>
+                                                <span style={{ color: 'var(--re-text-muted)' }}>{block.agent_id}</span>
                                                 {' - '}
                                                 {block.filter_name}
                                                 {' ('}
                                                 {block.remaining_secs}s{')'}
                                             </span>
-                                            <button
-                                                style={{ background: 'none', border: '1px solid #555', color: '#ccc', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', padding: '2px 8px' }}
+                                            <Button mode="secondary"
+                                                style={{ cursor: 'pointer' }}
                                                 onClick={() => unbanBlock(block.id)}
                                             >
                                                 Разблокировать
-                                            </button>
+                                            </Button>
                                         </div>
                                     ))}
                                 </div>
@@ -1060,10 +1069,10 @@ export function SettingsPage() {
                             </div>
                         )}
                     </div>
-                </div>
+                </div></Tabs.TabPane>
 
                 {/* General Settings Column */}
-                <div className="settings-column">
+                <Tabs.TabPane key="general" tab="Общие"><div className="settings-column">
                     <div className="column-header">
                         <h2>Общие</h2>
                     </div>
@@ -1089,8 +1098,8 @@ export function SettingsPage() {
                                 <h4>Flag Farm</h4>
                                 <div className="setting-row">
                                     <label className="checkbox-label">
-                                        <input
-                                            type="checkbox"
+                                        <Checkbox
+
                                             checked={farmEnabled}
                                             onChange={(e) => {
                                                 setFarmEnabled(e.target.checked);
@@ -1100,15 +1109,15 @@ export function SettingsPage() {
                                         Отправка флагов включена
                                     </label>
                                 </div>
-                                <input
+                                <TextInput
                                     type="text"
                                     placeholder="Farm URL (http://farm:8080/submit)"
                                     value={farmUrl}
-                                    onChange={(e) => setFarmUrl(e.target.value)}
+                                    onChange={(e) => setFarmUrl(e)}
                                     onBlur={() => saveSetting('farm_url', farmUrl)}
-                                    style={{ width: 'calc(100% - 24px)', padding: '10px 12px', background: '#1a1a1a', border: '1px solid transparent', borderRadius: '8px', color: 'white', fontSize: '13px', marginTop: '8px' }}
+                                    style={{ width: 'calc(100% - 24px)', marginTop: '8px' }}
                                 />
-                                <p style={{ color: '#888', fontSize: '12px', margin: '8px 0 0' }}>
+                                <p style={{ color: 'var(--re-text-muted)', fontSize: '12px', margin: '8px 0 0' }}>
                                     {farmEnabled
                                         ? farmUrl ? `Флаги отправляются на ${farmUrl}` : 'Укажите URL фермы'
                                         : 'Отправка выключена'}
@@ -1125,79 +1134,76 @@ export function SettingsPage() {
                                     return (
                                         <div key={pf.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0', borderBottom: '1px solid #333' }}>
                                             <span style={{ fontSize: '13px' }}>
-                                                <span style={{ color: '#888' }}>{svc?.name || `#${pf.service_id}`}</span>
+                                                <span style={{ color: 'var(--re-text-muted)' }}>{svc?.name || `#${pf.service_id}`}</span>
                                                 {' / '}
-                                                <span style={{ color: '#ccc' }}>{pf.filename}</span>
+                                                <span style={{ color: 'var(--re-text-secondary)' }}>{pf.filename}</span>
                                             </span>
-                                            <button style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer', fontSize: '14px', padding: '0' }} onClick={() => deleteProto(pf.id)}>✕</button>
+                                            <Button mode="secondary" style={{ cursor: 'pointer' }} onClick={() => deleteProto(pf.id)}>✕</Button>
                                         </div>
                                     );
                                 })}
                                 {protoFiles.length === 0 && <p style={{ color: '#666', fontSize: '12px' }}>Нет загруженных .proto файлов</p>}
                                 <div style={{ marginTop: '10px', borderTop: '1px solid #333', paddingTop: '10px' }}>
-                                    <select
+                                    <Select
                                         value={protoServiceId}
-                                        onChange={(e) => setProtoServiceId(e.target.value)}
+                                        onChange={(e) => setProtoServiceId(e)}
                                         className="select-input"
                                         style={{ marginBottom: '8px' }}
                                     >
-                                        <option value="">Выберите сервис</option>
-                                        {services.map(s => <option key={s.id} value={s.id}>{s.name} :{s.port}</option>)}
-                                    </select>
-                                    <input
+                                        <Select.Option value="">Выберите сервис</Select.Option>
+                                        {services.map(s => <Select.Option key={s.id} value={s.id}>{s.name} :{s.port}</Select.Option>)}
+                                    </Select>
+                                    <TextInput
                                         type="text"
                                         placeholder="Имя файла (service.proto)"
                                         value={protoFilename}
-                                        onChange={(e) => setProtoFilename(e.target.value)}
-                                        style={{ width: 'calc(100% - 24px)', padding: '8px 12px', background: '#1a1a1a', border: '1px solid transparent', borderRadius: '8px', color: 'white', fontSize: '13px', marginBottom: '8px' }}
+                                        onChange={(e) => setProtoFilename(e)}
+                                        style={{ width: 'calc(100% - 24px)', marginBottom: '8px' }}
                                     />
-                                    <textarea
+                                    <Textarea
                                         placeholder="Содержимое .proto файла"
                                         value={protoContent}
-                                        onChange={(e) => setProtoContent(e.target.value)}
+                                        onChange={(e) => setProtoContent(e)}
                                         rows={4}
-                                        style={{ width: 'calc(100% - 24px)', padding: '8px 12px', background: '#1a1a1a', border: '1px solid transparent', borderRadius: '8px', color: 'white', fontSize: '12px', fontFamily: 'monospace', resize: 'vertical', marginBottom: '8px' }}
+                                        style={{ width: 'calc(100% - 24px)', fontFamily: 'monospace', resize: 'vertical', marginBottom: '8px' }}
                                     />
-                                    <button className="add-btn" onClick={uploadProto} style={{ fontSize: '12px', padding: '6px 14px' }}>Загрузить</button>
+                                    <Button mode="primary" className="add-btn" onClick={uploadProto} >Загрузить</Button>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
+                </div></Tabs.TabPane>
+            </Tabs>
 
             {/* Service Modal */}
             {serviceModalOpen && (
-                <div className="modal-overlay" onClick={closeServiceModal}>
-                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h3>{editingService ? 'Редактировать сервис' : 'Добавить сервис'}</h3>
-                            <button className="close-btn" onClick={closeServiceModal}>✕</button>
-                        </div>
+                <Modal visible onCancel={closeServiceModal} header={<>{editingService ? 'Редактировать сервис' : 'Добавить сервис'}</>} size="small" actions={{ FIRST_ACTION: { text: "Сохранить", mode: 'primary', onClick: saveService }, SECOND_ACTION: { text: "Отмена", mode: 'secondary', onClick: closeServiceModal } }}>
+
+
                         <div className="modal-body">
-                            <input
+                            <TextInput
                                 type="text"
                                 placeholder="Название сервиса"
                                 value={serviceForm.name}
-                                onChange={(e) => setServiceForm({ ...serviceForm, name: e.target.value })}
+                                onChange={(e) => setServiceForm({ ...serviceForm, name: e })}
                             />
-                            <input
+                            <TextInput
                                 type="number"
                                 placeholder="Порт"
                                 value={serviceForm.port}
-                                onChange={(e) => setServiceForm({ ...serviceForm, port: parseInt(e.target.value) || 0 })}
+                                onChange={(e) => setServiceForm({ ...serviceForm, port: parseInt(e) || 0 })}
                             />
-                            <select
+                            <Select
                                 className="select-input"
                                 value={serviceForm.protocol || 'TCP'}
-                                onChange={(e) => setServiceForm({ ...serviceForm, protocol: e.target.value })}
+                                onChange={(e) => setServiceForm({ ...serviceForm, protocol: e })}
                             >
-                                <option value="TCP">TCP</option>
-                                <option value="UDP">UDP</option>
-                            </select>
+                                <Select.Option value="TCP">TCP</Select.Option>
+                                <Select.Option value="UDP">UDP</Select.Option>
+                            </Select>
                             <label className="checkbox-label">
-                                <input
-                                    type="checkbox"
+                                <Checkbox
+
                                     checked={serviceForm.is_global}
                                     onChange={(e) => setServiceForm({ ...serviceForm, is_global: e.target.checked })}
                                 />
@@ -1207,8 +1213,8 @@ export function SettingsPage() {
                                 <div style={{ maxHeight: '160px', overflowY: 'auto', border: '1px solid #333', borderRadius: '6px', padding: '6px', margin: '4px 0' }}>
                                     {agentsForAssignment.map(a => (
                                         <label key={a.agent_id} className="checkbox-label" title={a.online ? 'онлайн' : 'офлайн'}>
-                                            <input
-                                                type="checkbox"
+                                            <Checkbox
+
                                                 checked={serviceForm.agent_ids.includes(a.agent_id)}
                                                 onChange={(e) => {
                                                     const ids = e.target.checked
@@ -1231,64 +1237,64 @@ export function SettingsPage() {
                             )}
                             <div className="checkbox-group">
                                 <label className="checkbox-label">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
+
                                         checked={serviceForm.chunked_transfer_encoding}
                                         onChange={(e) => setServiceForm({ ...serviceForm, chunked_transfer_encoding: e.target.checked })}
                                     />
                                     Chunked Transfer Encoding
                                 </label>
                                 <label className="checkbox-label">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
+
                                         checked={serviceForm.urldecode}
                                         onChange={(e) => setServiceForm({ ...serviceForm, urldecode: e.target.checked })}
                                     />
                                     URL Decode
                                 </label>
                                 <label className="checkbox-label">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
+
                                         checked={serviceForm.merge_adjacent_packets}
                                         onChange={(e) => setServiceForm({ ...serviceForm, merge_adjacent_packets: e.target.checked })}
                                     />
                                     Merge Adjacent Packets
                                 </label>
                                 <label className="checkbox-label">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
+
                                         checked={serviceForm.inflate_websockets}
                                         onChange={(e) => setServiceForm({ ...serviceForm, inflate_websockets: e.target.checked })}
                                     />
                                     Inflate WebSockets
                                 </label>
                                 <label className="checkbox-label">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
+
                                         checked={serviceForm.decrypt_tls}
                                         onChange={(e) => setServiceForm({ ...serviceForm, decrypt_tls: e.target.checked })}
                                     />
                                     Decrypt TLS
                                 </label>
                                 <label className="checkbox-label">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
+
                                         checked={serviceForm.http_parse}
                                         onChange={(e) => setServiceForm({ ...serviceForm, http_parse: e.target.checked })}
                                     />
                                     HTTP Parse
                                 </label>
                                 <label className="checkbox-label">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
+
                                         checked={serviceForm.http2_parse}
                                         onChange={(e) => setServiceForm({ ...serviceForm, http2_parse: e.target.checked })}
                                     />
                                     HTTP/2 Parse
                                 </label>
                                 <label className="checkbox-label">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
+
                                         checked={serviceForm.alert_flag_leak ?? false}
                                         onChange={(e) => setServiceForm({ ...serviceForm, alert_flag_leak: e.target.checked })}
                                     />
@@ -1296,35 +1302,29 @@ export function SettingsPage() {
                                 </label>
                             </div>
                         </div>
-                        <div className="modal-footer">
-                            <button onClick={closeServiceModal}>Отмена</button>
-                            <button onClick={saveService}>Сохранить</button>
-                        </div>
-                    </div>
-                </div>
+                        
+
+                </Modal>
             )}
 
             {/* Add Service by Container Modal */}
             {containerModalOpen && (
-                <div className="modal-overlay" onClick={closeContainerModal}>
-                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-header">
-                            <h3>Добавить сервис по контейнеру</h3>
-                            <button className="close-btn" onClick={closeContainerModal}>✕</button>
-                        </div>
+                <Modal visible onCancel={closeContainerModal} header={<>Добавить сервис по контейнеру</>} size="small" actions={{ FIRST_ACTION: { text: creatingFromContainer ? 'Создание…' : 'Создать сервис', mode: 'primary', onClick: saveContainerService, disabled: creatingFromContainer || !selectedContainerName || !containerServiceName.trim() || !containerPort }, SECOND_ACTION: { text: "Отмена", mode: 'secondary', onClick: closeContainerModal } }}>
+
+
                         <div className="modal-body">
-                            <select
+                            <Select
                                 className="select-input"
                                 value={containerAgentId}
-                                onChange={(e) => setContainerAgentId(e.target.value)}
+                                onChange={(e) => setContainerAgentId(e)}
                             >
-                                <option value="">Выберите агента</option>
+                                <Select.Option value="">Выберите агента</Select.Option>
                                 {agentsList.map(a => (
-                                    <option key={a.agent_id} value={a.agent_id}>
+                                    <Select.Option key={a.agent_id} value={a.agent_id}>
                                         {a.agent_id}{a.online ? '' : ' (офлайн)'}
-                                    </option>
+                                    </Select.Option>
                                 ))}
-                            </select>
+                            </Select>
 
                             {containers === null && !containersError && (
                                 <div className="containers-status">
@@ -1354,93 +1354,82 @@ export function SettingsPage() {
                                             <span>Данные получены {containersStaleAgeSec} с назад — запрошены свежие у агента.</span>
                                         </div>
                                     )}
-                                    <select
+                                    <Select
                                         className="select-input"
                                         value={selectedContainerName}
-                                        onChange={(e) => pickContainer(e.target.value)}
+                                        onChange={(e) => pickContainer(e)}
                                     >
-                                        <option value="">Выберите контейнер</option>
+                                        <Select.Option value="">Выберите контейнер</Select.Option>
                                         {containers.map(c => (
-                                            <option key={c.name} value={c.name}>
+                                            <Select.Option key={c.name} value={c.name}>
                                                 {c.name} — {c.image} ({c.state})
-                                            </option>
+                                            </Select.Option>
                                         ))}
-                                    </select>
+                                    </Select>
                                     {selectedContainerName && (
                                         <>
-                                            <select
+                                            <Select
                                                 className="select-input"
                                                 value={containerPortCustom ? 'custom' : String(containerPort)}
                                                 onChange={(e) => {
-                                                    if (e.target.value === 'custom') {
+                                                    if (e === 'custom') {
                                                         setContainerPortCustom(true);
                                                     } else {
                                                         setContainerPortCustom(false);
-                                                        setContainerPort(parseInt(e.target.value) || 0);
+                                                        setContainerPort(parseInt(e) || 0);
                                                     }
                                                 }}
                                             >
                                                 {[...containers.find(c => c.name === selectedContainerName)?.ports || []]
                                                     .sort((a, b) => Number(b.published) - Number(a.published))
                                                     .map(p => (
-                                                        <option key={`${p.port}/${p.protocol}`} value={String(p.port)}>
+                                                        <Select.Option key={`${p.port}/${p.protocol}`} value={String(p.port)}>
                                                             {p.port}/{p.protocol}{p.published ? ' — публикуется' : ' — внутри контейнера'}
-                                                        </option>
+                                                        </Select.Option>
                                                     ))}
-                                                <option value="custom">Другой порт…</option>
-                                            </select>
+                                                <Select.Option value="custom">Другой порт…</Select.Option>
+                                            </Select>
                                             {containerPortCustom && (
-                                                <input
+                                                <TextInput
                                                     type="number"
                                                     placeholder="Порт"
                                                     value={containerPort || ''}
-                                                    onChange={(e) => setContainerPort(parseInt(e.target.value) || 0)}
+                                                    onChange={(e) => setContainerPort(parseInt(e) || 0)}
                                                 />
                                             )}
-                                            <input
+                                            <TextInput
                                                 type="text"
                                                 placeholder="Название сервиса"
                                                 value={containerServiceName}
-                                                onChange={(e) => setContainerServiceName(e.target.value)}
+                                                onChange={(e) => setContainerServiceName(e)}
                                             />
                                         </>
                                     )}
                                 </>
                             )}
                         </div>
-                        <div className="modal-footer">
-                            <button onClick={closeContainerModal}>Отмена</button>
-                            <button
-                                onClick={saveContainerService}
-                                disabled={creatingFromContainer || !selectedContainerName || !containerServiceName.trim() || !containerPort}
-                            >
-                                {creatingFromContainer ? 'Создание…' : 'Создать сервис'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                        
+
+                </Modal>
             )}
 
             {/* Filter Modal - unified model editor */}
             {filterModalOpen && (
-                <div className="modal-overlay" onClick={closeFilterModal}>
-                    <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '560px' }}>
-                        <div className="modal-header">
-                            <h3>{editingFilter ? 'Редактировать фильтр' : 'Добавить фильтр'}</h3>
-                            <button className="close-btn" onClick={closeFilterModal}>✕</button>
-                        </div>
+                <Modal visible onCancel={closeFilterModal} header={<>{editingFilter ? 'Редактировать фильтр' : 'Добавить фильтр'}</>} size="small" actions={{ FIRST_ACTION: { text: "Сохранить", mode: 'primary', onClick: saveFilter }, SECOND_ACTION: { text: "Отмена", mode: 'secondary', onClick: closeFilterModal } }}>
+
+
                         <div className="modal-body">
-                            <input
+                            <TextInput
                                 type="text"
                                 placeholder="Название фильтра"
                                 value={filterForm.name}
-                                onChange={(e) => setFilterForm({ ...filterForm, name: e.target.value })}
+                                onChange={(e) => setFilterForm({ ...filterForm, name: e })}
                             />
                             <div style={{ display: 'flex', gap: '8px' }}>
-                                <select
+                                <Select
                                     value={filterForm.template_type}
                                     onChange={(e) => {
-                                        const kind = e.target.value;
+                                        const kind = e;
                                         const next: Filter = { ...filterForm, template_type: kind };
                                         // Substring matchers prefill the sanity sample.
                                         // TODO: commented as unimplemented, work on this later
@@ -1452,52 +1441,52 @@ export function SettingsPage() {
                                     className="select-input"
                                     style={{ flex: 1 }}
                                 >
-                                    <option value="regex">Regex</option>
-                                    <option value="substr">Substring</option>
-                                    <option value="bsubstr">Binary Substring (HEX)</option>
-                                    <option value="ip_cidr">IP / CIDR</option>
+                                    <Select.Option value="regex">Regex</Select.Option>
+                                    <Select.Option value="substr">Substring</Select.Option>
+                                    <Select.Option value="bsubstr">Binary Substring (HEX)</Select.Option>
+                                    <Select.Option value="ip_cidr">IP / CIDR</Select.Option>
                                     {/* TODO: commented as unimplemented, work on this later */}
                                     {/* <option value="expression">Expression (CEL)</option> */}
-                                </select>
-                                <select
+                                </Select>
+                                <Select
                                     value={filterForm.action}
-                                    onChange={(e) => setFilterForm({ ...filterForm, action: e.target.value })}
+                                    onChange={(e) => setFilterForm({ ...filterForm, action: e })}
                                     className="select-input"
                                     style={{ flex: 1 }}
                                 >
-                                    <option value="tag">Tag (метка)</option>
-                                    <option value="flag">Flag (в ферму)</option>
-                                    <option value="alert">Alert (уведомление)</option>
-                                    <option value="block">Block (drop data)</option>
-                                    <option value="block_connection">Block connection</option>
-                                </select>
+                                    <Select.Option value="tag">Tag (метка)</Select.Option>
+                                    <Select.Option value="flag">Flag (в ферму)</Select.Option>
+                                    <Select.Option value="alert">Alert (уведомление)</Select.Option>
+                                    <Select.Option value="block">Block (drop data)</Select.Option>
+                                    <Select.Option value="block_connection">Block connection</Select.Option>
+                                </Select>
                             </div>
 
                             {/* Matcher-specific controls */}
                             {(filterForm.template_type === 'regex' || filterForm.template_type === 'substr' || filterForm.template_type === 'bsubstr') && (
-                                <input
+                                <TextInput
                                     type="text"
                                     placeholder={filterForm.template_type === 'bsubstr' ? 'HEX-шаблон (например deadbeef)' : 'Шаблон'}
                                     value={filterForm.template}
-                                    onChange={(e) => setFilterForm({ ...filterForm, template: e.target.value })}
+                                    onChange={(e) => setFilterForm({ ...filterForm, template: e })}
                                 />
                             )}
                             {filterForm.template_type === 'ip_cidr' && (
                                 <>
-                                    <input
+                                    <TextInput
                                         type="text"
                                         placeholder="IP или CIDR (10.0.0.5 или 10.0.0.0/8)"
                                         value={filterForm.ip_network ?? ''}
-                                        onChange={(e) => setFilterForm({ ...filterForm, ip_network: e.target.value })}
+                                        onChange={(e) => setFilterForm({ ...filterForm, ip_network: e })}
                                     />
-                                    <select
+                                    <Select
                                         value={filterForm.ip_endpoint ?? 'src'}
-                                        onChange={(e) => setFilterForm({ ...filterForm, ip_endpoint: e.target.value })}
+                                        onChange={(e) => setFilterForm({ ...filterForm, ip_endpoint: e })}
                                         className="select-input"
                                     >
-                                        <option value="src">src - адрес источника пакета</option>
-                                        <option value="dst">dst - адрес получателя пакета</option>
-                                    </select>
+                                        <Select.Option value="src">src - адрес источника пакета</Select.Option>
+                                        <Select.Option value="dst">dst - адрес получателя пакета</Select.Option>
+                                    </Select>
                                 </>
                             )}
                             {/* TODO: commented as unimplemented, work on this later */}
@@ -1507,23 +1496,23 @@ export function SettingsPage() {
                                     value={filterForm.expression_source ?? ''}
                                     onChange={(e) => setFilterForm({ ...filterForm, expression_source: e.target.value })}
                                     rows={3}
-                                    style={{ fontFamily: 'monospace', fontSize: '12px', width: 'calc(100% - 24px)', padding: '8px 12px', background: '#1a1a1a', border: '1px solid transparent', borderRadius: '8px', color: 'white', resize: 'vertical' }}
+                                    style={{ fontFamily: 'monospace', fontSize: '12px', width: 'calc(100% - 24px)', padding: '8px 12px', background: 'var(--re-bg-input)', border: '1px solid var(--re-border)', borderRadius: '8px', color: 'var(--re-text)', resize: 'vertical' }}
                                 />
                             )} */}
                             <div style={{ display: 'flex', gap: '8px' }}>
-                                <select
+                                <Select
                                     value={filterForm.direction}
-                                    onChange={(e) => setFilterForm({ ...filterForm, direction: e.target.value })}
+                                    onChange={(e) => setFilterForm({ ...filterForm, direction: e })}
                                     className="select-input"
                                     style={{ flex: 1 }}
                                 >
-                                    <option value="in">Входящие</option>
-                                    <option value="out">Исходящие</option>
-                                    <option value="both">Оба направления</option>
-                                </select>
+                                    <Select.Option value="in">Входящие</Select.Option>
+                                    <Select.Option value="out">Исходящие</Select.Option>
+                                    <Select.Option value="both">Оба направления</Select.Option>
+                                </Select>
                                 <label className="checkbox-label" style={{ flex: 1 }}>
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
+
                                         checked={filterForm.enabled}
                                         onChange={(e) => setFilterForm({ ...filterForm, enabled: e.target.checked })}
                                     />
@@ -1534,34 +1523,34 @@ export function SettingsPage() {
                             {/* Independent service / agent targets */}
                             <div style={{ borderTop: '1px solid #333', marginTop: '6px', paddingTop: '6px' }}>
                                 <label className="checkbox-label">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
+
                                         checked={filterForm.service_targets_global}
                                         onChange={(e) => setFilterForm({ ...filterForm, service_targets_global: e.target.checked })}
                                     />
                                     Все сервисы (вкл. будущие)
                                 </label>
                                 {!filterForm.service_targets_global && (
-                                    <select
-                                        multiple
+                                    <Select
+                                        mode="multiple"
                                         className="select-input"
                                         value={filterForm.service_ids.map(String)}
                                         onChange={(e) => {
-                                            const ids = Array.from(e.target.selectedOptions, (o) => Number(o.value));
+                                            const ids = (e as string[]).map(Number);
                                             setFilterForm({ ...filterForm, service_ids: ids });
                                         }}
-                                        style={{ height: '100px', width: '100%' }}
+                                        style={{ width: '100%' }}
                                     >
                                         {services.map((svc) => (
-                                            <option key={svc.id} value={String(svc.id)}>
+                                            <Select.Option key={svc.id} value={String(svc.id)}>
                                                 {svc.name} :{svc.port}/{(svc.protocol || 'TCP').toLowerCase()}
-                                            </option>
+                                            </Select.Option>
                                         ))}
-                                    </select>
+                                    </Select>
                                 )}
                                 <label className="checkbox-label">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
+
                                         checked={filterForm.agent_targets_global}
                                         onChange={(e) => setFilterForm({ ...filterForm, agent_targets_global: e.target.checked })}
                                     />
@@ -1571,8 +1560,8 @@ export function SettingsPage() {
                                     <div style={{ maxHeight: '120px', overflowY: 'auto', border: '1px solid #333', borderRadius: '6px', padding: '6px', margin: '4px 0' }}>
                                         {agentsForAssignment.map((a) => (
                                             <label key={a.agent_id} className="checkbox-label">
-                                                <input
-                                                    type="checkbox"
+                                                <Checkbox
+
                                                     checked={filterForm.agent_ids.includes(a.agent_id)}
                                                     onChange={(e) => {
                                                         const ids = e.target.checked
@@ -1592,8 +1581,8 @@ export function SettingsPage() {
                             {(filterForm.action === 'alert' || filterForm.action === 'block') && (
                                 <div style={{ borderTop: '1px solid #333', marginTop: '6px', paddingTop: '6px' }}>
                                     <label className="checkbox-label">
-                                        <input
-                                            type="checkbox"
+                                        <Checkbox
+
                                             checked={filterForm.threshold_count != null}
                                             onChange={(e) =>
                                                 setFilterForm(e.target.checked
@@ -1605,21 +1594,21 @@ export function SettingsPage() {
                                     </label>
                                     {filterForm.threshold_count != null && (
                                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                                            <input type="number" min="1" placeholder="N" value={filterForm.threshold_count ?? ''} onChange={(e) => setFilterForm({ ...filterForm, threshold_count: parseInt(e.target.value) || null })} style={{ width: '70px' }} />
-                                            <input type="number" min="1" placeholder="окно, сек" value={filterForm.threshold_window_secs ?? ''} onChange={(e) => setFilterForm({ ...filterForm, threshold_window_secs: parseInt(e.target.value) || null })} style={{ width: '90px' }} />
-                                            <input type="number" min="0" placeholder="cooldown, сек" value={filterForm.threshold_cooldown_secs ?? ''} onChange={(e) => setFilterForm({ ...filterForm, threshold_cooldown_secs: parseInt(e.target.value) || 0 })} style={{ width: '110px' }} />
-                                            <select
+                                            <TextInput type="number" min="1" placeholder="N" value={filterForm.threshold_count ?? ''} onChange={(e) => setFilterForm({ ...filterForm, threshold_count: parseInt(e) || null })} style={{ width: '70px' }} />
+                                            <TextInput type="number" min="1" placeholder="окно, сек" value={filterForm.threshold_window_secs ?? ''} onChange={(e) => setFilterForm({ ...filterForm, threshold_window_secs: parseInt(e) || null })} style={{ width: '90px' }} />
+                                            <TextInput type="number" min="0" placeholder="cooldown, сек" value={filterForm.threshold_cooldown_secs ?? ''} onChange={(e) => setFilterForm({ ...filterForm, threshold_cooldown_secs: parseInt(e) || 0 })} style={{ width: '110px' }} />
+                                            <Select
                                                 className="select-input"
                                                 value={filterForm.threshold_group_by ?? 'remote_ip'}
-                                                onChange={(e) => setFilterForm({ ...filterForm, threshold_group_by: e.target.value })}
+                                                onChange={(e) => setFilterForm({ ...filterForm, threshold_group_by: e })}
                                                 style={{ flex: 1 }}
                                             >
-                                                <option value="remote_ip">по remote IP</option>
-                                                <option value="stream">по потоку</option>
-                                                <option value="service">по сервису</option>
-                                            </select>
+                                                <Select.Option value="remote_ip">по remote IP</Select.Option>
+                                                <Select.Option value="stream">по потоку</Select.Option>
+                                                <Select.Option value="service">по сервису</Select.Option>
+                                            </Select>
                                             {filterForm.action === 'block' && (
-                                                <input type="number" min="1" placeholder="блок, сек" value={filterForm.threshold_block_secs ?? ''} onChange={(e) => setFilterForm({ ...filterForm, threshold_block_secs: parseInt(e.target.value) || null })} style={{ width: '90px' }} />
+                                                <TextInput type="number" min="1" placeholder="блок, сек" value={filterForm.threshold_block_secs ?? ''} onChange={(e) => setFilterForm({ ...filterForm, threshold_block_secs: parseInt(e) || null })} style={{ width: '90px' }} />
                                             )}
                                         </div>
                                     )}
@@ -1634,7 +1623,7 @@ export function SettingsPage() {
                                     type="datetime-local"
                                     value={filterForm.expires_at ? filterForm.expires_at.slice(0, 16) : ''}
                                     onChange={(e) => setFilterForm({ ...filterForm, expires_at: e.target.value || null })}
-                                    style={{ flex: 1, background: '#1a1a1a', border: '1px solid #333', borderRadius: '6px', color: 'white', padding: '6px' }}
+                                    style={{ flex: 1, background: 'var(--re-bg-input)', border: '1px solid #333', borderRadius: '6px', color: 'var(--re-text)', padding: '6px' }}
                                 />
                             </div> */}
 
@@ -1672,7 +1661,7 @@ export function SettingsPage() {
                                             value={sanitySample}
                                             onChange={(e) => setSanitySample(e.target.value)}
                                             rows={2}
-                                            style={{ fontFamily: 'monospace', fontSize: '12px', width: 'calc(100% - 24px)', padding: '8px 12px', background: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', color: 'white', resize: 'vertical' }}
+                                            style={{ fontFamily: 'monospace', fontSize: '12px', width: 'calc(100% - 24px)', padding: '8px 12px', background: 'var(--re-bg-input)', border: '1px solid #333', borderRadius: '8px', color: 'var(--re-text)', resize: 'vertical' }}
                                         />
                                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', margin: '4px 0' }}>
                                             <select className="select-input" value={sanityAgentId} onChange={(e) => setSanityAgentId(e.target.value)}>
@@ -1692,7 +1681,7 @@ export function SettingsPage() {
                                                 placeholder="host сервиса (например 10.10.2.4)"
                                                 value={sanityHost}
                                                 onChange={(e) => setSanityHost(e.target.value)}
-                                                style={{ flex: 1, minWidth: '160px', background: '#1a1a1a', border: '1px solid #333', borderRadius: '6px', color: 'white', padding: '6px' }}
+                                                style={{ flex: 1, minWidth: '160px', background: 'var(--re-bg-input)', border: '1px solid #333', borderRadius: '6px', color: 'var(--re-text)', padding: '6px' }}
                                             />
                                         </div>
                                         {editingFilter?.id && (
@@ -1752,12 +1741,9 @@ export function SettingsPage() {
                                 <p style={{ color: '#e8a33d', fontSize: '12px', margin: '6px 0' }}>{filterError}</p>
                             )}
                         </div>
-                        <div className="modal-footer">
-                            <button onClick={closeFilterModal}>Отмена</button>
-                            <button onClick={saveFilter}>Сохранить</button>
-                        </div>
-                    </div>
-                </div>
+                        
+
+                </Modal>
             )}
 
             {/* User-Agent listing drawer for one HTTP service */}

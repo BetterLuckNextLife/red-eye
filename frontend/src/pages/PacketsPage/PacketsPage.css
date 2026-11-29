@@ -1,8 +1,8 @@
 .packetsPage {
     width: 100%;
-    height: calc(100% - 130px);
+    height: calc(100% - var(--re-header-height));
     display: flex;
-    margin-top: 130px;
+    margin-top: var(--re-header-height);
 }
 .packetsPage > div{
     overflow-x: hidden;
@@ -70,17 +70,12 @@
     height: 100%;
 }
 
-#root:has( div.packetsPage) .header {
-    transition: 0.3s;
-    border-bottom: solid 3px var(--re-accent);
-}
-#root:has( div.packetsPage):has( .eye__apple__focus) .header{
-    border-bottom: solid 3px var(--re-danger);
-}
+
+
 
 #root:has( div.packetsPage) .tag-filter {
     transition: 0.3s;
-    border-bottom: solid 3px var(--re-accent);
+    border-bottom: 1px solid var(--re-border);
 }
 #root:has( div.packetsPage):has( .eye__apple__focus) .tag-filter{
     border-bottom: solid 3px var(--re-danger);
@@ -88,7 +83,7 @@
 
 #root:has( div.packetsPage) .filterTape {
     transition: 0.3s;
-    border-right: solid 3px var(--re-accent);
+    border-right: 1px solid var(--re-border);
 }
 #root:has( div.packetsPage):has( .eye__apple__focus) .filterTape{
     border-right: solid 3px var(--re-danger);
@@ -96,7 +91,7 @@
 
 #root:has( div.packetsPage) .packetData {
     transition: 0.3s;
-    border-left: solid 3px var(--re-accent);
+    border-left: 1px solid var(--re-border);
 }
 #root:has( div.packetsPage):has( .eye__apple__focus) .packetData{
     border-left: solid 3px var(--re-danger);
@@ -105,9 +100,6 @@
 .side-btn {
     width: 50%;
     position: absolute;
-    border-radius: 100% 100% 0 0;
-    background-color: var(--re-bg-card);
-    font-size: 16px;
 }
 .bottom-side-btn {
     bottom: 0;
@@ -130,12 +122,6 @@
 #root:has( div.eye__apple__focus) .packetsPage > div{
     scrollbar-color: var(--re-danger) var(--re-bg-card);
 }
-.packetsPage button:hover {
-    border: solid 3px var(--re-accent);
-}
-#root:has( div.eye__apple__focus) .packetsPage button:hover {
-    border: solid 3px var(--re-danger);
-}
 .filterTape > div {
     text-align: center;
     overflow-y: auto;
@@ -143,7 +129,6 @@
 .clear-button {
     margin: 10px;
     width: calc(100% - 20px);
-    transition: 0.15s;
 }
 
 .filter-buttons-row {
@@ -154,29 +139,7 @@
 
 .filter-action-btn {
     flex: 1;
-    background: var(--re-bg-input) !important;
-    border: none !important;
-    border-radius: 6px;
-    color: var(--re-text-muted);
     cursor: pointer;
-    font-size: 12px;
-    padding: 6px 8px !important;
-    transition: color 0.15s;
-    outline: none;
-}
-
-.filter-action-btn:hover {
-    color: var(--re-text);
-}
-
-.filter-action-btn:focus,
-.filter-action-btn:focus-visible {
-    outline: none;
-    box-shadow: none;
-}
-
-.filter-action-btn--active {
-    color: var(--re-warning);
 }
 
 /* Filter indicator in streams column */
@@ -241,39 +204,19 @@
 }
 
 .filter-indicator-chip button {
-    background: none !important;
-    border: none !important;
-    color: var(--re-text-muted);
     cursor: pointer;
-    font-size: 11px;
-    padding: 0 !important;
-}
-
-.filter-indicator-chip button:hover {
-    color: var(--re-error);
 }
 
 .filter-clear-btn {
     display: block;
     margin-top: 8px;
-    background: transparent !important;
-    border: 1px solid var(--re-accent) !important;
-    border-radius: 4px;
-    color: var(--re-accent);
     cursor: pointer;
-    font-size: 11px;
-    padding: 3px 10px !important;
-}
-
-.filter-clear-btn:hover {
-    background: var(--re-accent) !important;
-    color: white;
 }
 
 /* Header search bar */
 .header-search-bar {
     background: var(--re-bg-highlight);
-    border-bottom: 2px solid var(--re-accent);
+    border-bottom: 1px solid var(--re-border);
     padding: 10px 15px;
     flex-shrink: 0;
 }
@@ -311,16 +254,7 @@
 }
 
 .header-chip button {
-    background: none !important;
-    border: none !important;
-    color: var(--re-text-muted);
     cursor: pointer;
-    font-size: 12px;
-    padding: 0 !important;
-}
-
-.header-chip button:hover {
-    color: var(--re-error);
 }
 
 .header-search-info {
@@ -336,17 +270,7 @@
 }
 
 .stream-link-btn {
-    background: var(--re-bg-card) !important;
-    border: 1px solid transparent !important;
-    border-radius: 4px;
-    color: var(--re-accent);
     cursor: pointer;
-    font-size: 12px;
-    padding: 2px 8px !important;
-}
-
-.stream-link-btn:hover {
-    border-color: var(--re-accent) !important;
 }
 
 /* Packet toolbar */
@@ -366,37 +290,11 @@
 }
 
 .merge-toggle-btn, .toolbar-btn {
-    background: var(--re-bg-deep) !important;
-    border: 1px solid var(--re-border) !important;
-    border-radius: 4px;
-    color: var(--re-text-muted);
     cursor: pointer;
-    font-size: 11px;
-    padding: 3px 10px !important;
-    transition: all 0.2s;
-}
-
-.merge-toggle-btn.active {
-    border-color: var(--re-accent) !important;
-    color: var(--re-accent);
-}
-
-.toolbar-btn:hover {
-    border-color: var(--re-accent) !important;
-    color: var(--re-accent);
 }
 
 .merge-reset-btn {
-    background: transparent !important;
-    border: none !important;
-    color: var(--re-text-dim);
     cursor: pointer;
-    font-size: 11px;
-    padding: 3px 6px !important;
-}
-
-.merge-reset-btn:hover {
-    color: var(--re-accent);
 }
 
 /* Export dropdown */
@@ -421,18 +319,7 @@
     display: block;
     width: 100%;
     text-align: left;
-    background: transparent !important;
-    border: none !important;
-    color: var(--re-text-secondary);
-    padding: 8px 14px !important;
-    font-size: 12px;
     cursor: pointer;
-    font-family: monospace;
-}
-
-.export-menu button:hover {
-    background: var(--re-bg-card) !important;
-    color: var(--re-accent);
 }
 
 /* Merge toggle */
@@ -444,32 +331,11 @@
 }
 
 .merge-toggle-btn {
-    background: var(--re-bg-deep) !important;
-    border: 1px solid var(--re-border) !important;
-    border-radius: 4px;
-    color: var(--re-text-muted);
     cursor: pointer;
-    font-size: 11px;
-    padding: 3px 10px !important;
-    transition: all 0.2s;
-}
-
-.merge-toggle-btn.active {
-    border-color: var(--re-accent) !important;
-    color: var(--re-accent);
 }
 
 .merge-reset-btn {
-    background: transparent !important;
-    border: none !important;
-    color: var(--re-text-dim);
     cursor: pointer;
-    font-size: 11px;
-    padding: 3px 6px !important;
-}
-
-.merge-reset-btn:hover {
-    color: var(--re-accent);
 }
 /* OR filter mode */
 .filter-mode-badge {

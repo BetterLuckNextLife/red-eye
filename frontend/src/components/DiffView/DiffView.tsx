@@ -1,3 +1,4 @@
+import { Button } from '../Kuif/Button';
 import { useState } from 'react';
 import './DiffView.css';
 
@@ -224,11 +225,11 @@ export default function DiffView({ leftData, rightData, leftLabel, rightLabel, o
                         <span className="diff-count">{diffCount} различий</span>
                     </div>
                     <div className="diff-header-right">
-                        <button className={`view-mode-btn ${mode === 'text' ? 'active' : ''}`}
-                            onClick={() => setMode('text')}>TXT</button>
-                        <button className={`view-mode-btn ${mode === 'hex' ? 'active' : ''}`}
-                            onClick={() => setMode('hex')}>HEX</button>
-                        <button className="close-btn" onClick={onClose}>✕</button>
+                        <Button mode="secondary" className={`view-mode-btn ${mode === 'text' ? 'active' : ''}`}
+                            onClick={() => setMode('text')}>TXT</Button>
+                        <Button mode="secondary" className={`view-mode-btn ${mode === 'hex' ? 'active' : ''}`}
+                            onClick={() => setMode('hex')}>HEX</Button>
+                        <Button mode="tertiary" className="close-btn" onClick={onClose}>✕</Button>
                     </div>
                 </div>
 

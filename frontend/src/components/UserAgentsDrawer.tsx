@@ -1,3 +1,6 @@
+import { Modal } from './Kuif/Modal';
+import { Button } from './Kuif/Button';
+import { Select } from '@kaspersky/hexa-ui/select';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
     copyText,
@@ -128,43 +131,40 @@ export function UserAgentsDrawer({ serviceId, serviceName, agents, onClose, onDr
     ]));
 
     return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="modal-content ua-drawer" onClick={(e) => e.stopPropagation()}>
-                <div className="modal-header">
-                    <h3>User-Agent: {serviceName}</h3>
-                    <button className="close-btn" onClick={onClose}>&times;</button>
-                </div>
+        <Modal visible onCancel={onClose} header={<>User-Agent: {serviceName}</>} size="large">
+
+
                 <div className="ua-toolbar">
-                    <button
+                    <Button mode="tertiary"
                         className={`ua-toggle ${sort === 'last_seen' ? 'ua-toggle--active' : ''}`}
                         onClick={() => setSort('last_seen')}
                     >
                         По времени
-                    </button>
-                    <button
+                    </Button>
+                    <Button mode="tertiary"
                         className={`ua-toggle ${sort === 'count' ? 'ua-toggle--active' : ''}`}
                         onClick={() => setSort('count')}
                     >
                         По количеству
-                    </button>
-                    <button
+                    </Button>
+                    <Button mode="tertiary"
                         className="ua-toggle"
                         onClick={() => setOrder(prev => (prev === 'desc' ? 'asc' : 'desc'))}
                         title="Направление сортировки"
                     >
                         {order === 'desc' ? 'desc' : 'asc'}
-                    </button>
-                    <select
+                    </Button>
+                    <Select
                         className="select-input ua-agent-select"
                         value={agentFilter}
-                        onChange={e => setAgentFilter(e.target.value)}
-                        title="Фильтр по агенту"
+                        onChange={e => setAgentFilter(e)}
+                        aria-label="Фильтр по агенту"
                     >
-                        <option value="">Все агенты</option>
+                        <Select.Option value="">Все агенты</Select.Option>
                         {agentOptions.map(id => (
-                            <option key={id} value={id}>{id}</option>
+                            <Select.Option key={id} value={id}>{id}</Select.Option>
                         ))}
-                    </select>
+                    </Select>
                     <span className={`ua-refresh ${refreshing ? 'ua-refresh--busy' : ''}`}>
                         {refreshing ? 'обновление...' : ''}
                     </span>
@@ -173,7 +173,7 @@ export function UserAgentsDrawer({ serviceId, serviceName, agents, onClose, onDr
                     {error && items.length === 0 && (
                         <div className="ua-empty">
                             Не удалось загрузить список (ошибка backend).
-                            <button className="ua-toggle" onClick={() => load(null, false)}>Повторить</button>
+                            <Button mode="tertiary" className="ua-toggle" onClick={() => load(null, false)}>Повторить</Button>
                         </div>
                     )}
                     {error && items.length > 0 && (
@@ -205,7 +205,7 @@ export function UserAgentsDrawer({ serviceId, serviceName, agents, onClose, onDr
                                 <span className="ua-time" title="Первое появление">{formatTime(item.first_seen)}</span>
                                 <span className="ua-time" title="Последнее появление">{formatTime(item.last_seen)}</span>
                                 <span className="ua-agents">{item.agent_ids.join(', ') || '-'}</span>
-                                <button
+                                <Button mode="tertiary"
                                     className="ua-copy"
                                     onClick={(e) => {
                                         e.stopPropagation();
@@ -216,18 +216,18 @@ export function UserAgentsDrawer({ serviceId, serviceName, agents, onClose, onDr
                                     title="Скопировать точное значение"
                                 >
                                     {copied === item.user_agent ? 'ok' : 'copy'}
-                                </button>
+                                </Button>
                             </div>
                         </div>
                     ))}
                     {nextCursor && (
-                        <button
+                        <Button mode="secondary"
                             className="ua-more"
                             onClick={() => load(nextCursor, true)}
                             disabled={refreshing}
                         >
                             Ещё (следующая страница)
-                        </button>
+                        </Button>
                     )}
                     {showOverflowRow && overflowItem && <OverflowRow item={overflowItem} />}
                     {showOverflowRow && !overflowItem && (
@@ -245,7 +245,7 @@ export function UserAgentsDrawer({ serviceId, serviceName, agents, onClose, onDr
                             : `Агрегация ведётся с ${formatTime(aggregationStarted)}; список охватывает только данные после этого момента.`}
                     </span>
                 </div>
-            </div>
-        </div>
+
+        </Modal>
     );
 }

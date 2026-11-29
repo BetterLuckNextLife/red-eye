@@ -6,7 +6,7 @@ export const ServiceCard = ({service, onTagClick}) => {
 
     let clickHandler = (e) => {
         setActive((isActive) => !isActive);
-        
+
         // console.log("Changes active status in card ", e.tartget, " changed to:", isActive);
         if(!isActive)
         {

@@ -36,17 +36,8 @@
 }
 
 .search-chip button {
-  background: none;
-  border: none;
-  color: var(--re-text-muted);
   cursor: pointer;
-  font-size: 12px;
-  padding: 0;
   flex-shrink: 0;
-}
-
-.search-chip button:hover {
-  color: var(--re-error);
 }
 
 .search-results-info {
@@ -201,18 +192,8 @@
 }
 
 .search-btn {
-  background: none;
-  border: none;
   cursor: pointer;
-  font-size: 14px;
-  padding: 2px 4px;
-  opacity: 0.4;
-  transition: opacity 0.15s;
   flex-shrink: 0;
-}
-
-.search-btn:hover {
-  opacity: 1;
 }
 
 .http-actions {
@@ -224,20 +205,7 @@
 }
 
 .curl-btn {
-  background: var(--re-bg-card);
-  border: 1px solid var(--re-accent);
-  border-radius: 4px;
-  color: var(--re-accent);
   cursor: pointer;
-  font-size: 12px;
-  padding: 4px 12px;
-  font-family: monospace;
-  transition: all 0.2s;
-}
-
-.curl-btn:hover {
-  background: var(--re-accent);
-  color: white;
 }
 
 /* Scrollbar */
@@ -270,14 +238,4 @@ body:has(.eye__apple__focus) .header-name {
 
 body:has(.eye__apple__focus) .search-stream-link {
   color: var(--re-danger);
-}
-
-body:has(.eye__apple__focus) .curl-btn {
-  border-color: var(--re-danger);
-  color: var(--re-danger);
-}
-
-body:has(.eye__apple__focus) .curl-btn:hover {
-  background: var(--re-danger);
-  color: white;
 }

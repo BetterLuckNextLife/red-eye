@@ -1,67 +1,63 @@
-import './index.css';
-import { RedEye } from './components/RedEye';
+import { useState } from 'react';
+import { Menu } from '@kaspersky/hexa-ui/menu';
+import { Analytics, Agents, Settings, Ai, Network } from '@kaspersky/hexa-ui-icons/24';
 import { AlertToast } from './components/AlertToast';
-import { Transit, PagesProvider, RenderPage, usePages } from "./PagesProvider";
+import { PagesProvider, RenderPage, usePages } from './PagesProvider';
 import { RedEyeProvider } from './context/RedEyeContext';
 
-function NavIcon({ to, label, children }: { to: string; label: string; children: React.ReactNode }) {
-  const { name } = usePages();
-  const isActive = name === to || (to === '/' && name === '/');
+const destinations = [
+  { state: '/', key: 'Dashboard', icon: Analytics },
+  { state: '/packets', key: 'Traffic investigation', icon: Network },
+  { state: '/agents', key: 'Agents', icon: Agents },
+  { state: '/settings', key: 'Settings', icon: Settings },
+  { state: '/ai', key: 'AI & integrations', icon: Ai },
+];
 
+function Workspace() {
+  const { name, navigate } = usePages();
+  const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 760px)').matches);
+  const login = name === '/login';
   return (
-    <Transit to={to}>
-      <div className={`nav-card ${isActive ? 'nav-card--active' : ''}`}>
-        <div className="nav-card-icon">{children}</div>
-        <span className="nav-card-label">{label}</span>
-      </div>
-    </Transit>
+    <div className={`section ${login ? 'workspace-login' : ''}`}>
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      {!login && <>
+        <header className="workspace-header">
+          <a href="/" className="workspace-brand" onClick={e => { e.preventDefault(); navigate('/'); }}>
+            <span className="workspace-mark">r<span>e</span></span>
+            <strong>RedEye</strong>
+          </a>
+          <span className="workspace-product">Traffic analysis</span>
+          <span className="workspace-context">Security workspace</span>
+        </header>
+        <nav className="workspace-navigation" aria-label="Main navigation">
+          <Menu
+            applyAppTheme
+            style={{ background: "var(--re-nav-bg)" }}
+            width={240}
+            collapsedWidth={64}
+            collapsed={collapsed}
+            onCollapse={setCollapsed}
+            minimizerBottom
+            navItems={destinations.map(item => ({
+              ...item, href: item.state, active: name === item.state,
+              canBeAddedAsFav: false,
+              onClick: e => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                navigate(item.state);
+              },
+            }))}
+          >
+            {!collapsed && <div className="navigation-caption">WORKSPACE</div>}
+          </Menu>
+        </nav>
+      </>}
+      <main className="content" id="main-content"><RenderPage /></main>
+      {!login && <AlertToast />}
+    </div>
   );
 }
 
 export function App() {
-  return (
-    <RedEyeProvider>
-    <PagesProvider>
-      <div className='section'>
-        {window.location.pathname !== '/login' ? (
-          <div className='header'>
-          <RedEye></RedEye>
-          <nav className='navMenu'>
-            <NavIcon to="/" label="Dashboard">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 3v18h18"/><path d="M7 16l4-8 4 4 5-6"/>
-              </svg>
-            </NavIcon>
-            <NavIcon to="/agents" label="Agents">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              </svg>
-            </NavIcon>
-            <NavIcon to="/settings" label="Settings">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
-              </svg>
-            </NavIcon>
-            <NavIcon to="/ai" label="AI">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/>
-              </svg>
-            </NavIcon>
-            <NavIcon to="/packets" label="Packets">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-              </svg>
-            </NavIcon>
-          </nav>
-        </div>
-        ) : ''}
-        <main className='content'>
-          <RenderPage />
-        </main>
-      </div>
-
-      {window.location.pathname !== '/login' && <AlertToast />}
-    </PagesProvider>
-    </RedEyeProvider>
-  )
+  return <RedEyeProvider><PagesProvider><Workspace /></PagesProvider></RedEyeProvider>;
 }

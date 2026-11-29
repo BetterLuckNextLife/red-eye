@@ -1,3 +1,4 @@
+import { Button } from '../Kuif/Button';
 // JEV verdict badge, history and detail modal for one stream.
 // Provider-produced strings are rendered exclusively as React text nodes
 // (default escaping, never dangerouslySetInnerHTML).
@@ -101,7 +102,7 @@ export function AiVerdictPanel({ streamId }: { streamId: number }) {
 
     return (
         <span className="jev-panel">
-            <button
+            <Button mode="secondary"
                 className={`jev-badge ${verdictBadgeClass(latest.attack_class)} ${latest.is_attack ? 'jev-attack' : 'jev-benign'}`}
                 onClick={() => setDetail(latest)}
                 title={`Ревизия #${latest.id}: пакеты ${latest.first_packet_id}..${latest.last_packet_id}, модель ${latest.model}`}
@@ -111,25 +112,25 @@ export function AiVerdictPanel({ streamId }: { streamId: number }) {
                     sev {latest.severity.toFixed(1)} ({severityLabel(latest.severity)}) · conf {Math.round(latest.confidence * 100)}% · {formatVerdictTime(latest.created_at_unix)}
                     {latest.truncated && <span className="jev-truncated-flag"> · усечён</span>}
                 </span>
-            </button>
+            </Button>
             {history.length > 1 && (
-                <button
+                <Button mode="tertiary"
                     className="jev-history-toggle"
                     onClick={() => setHistoryOpen(v => !v)}
                     title={`История вердиктов (${history.length})`}
                 >
                     {historyOpen ? 'скрыть историю' : `история (${history.length})`}
-                </button>
+                </Button>
             )}
             {historyOpen && (
                 <div className="jev-history">
                     {history.map(v => (
-                        <button key={v.id} className="jev-history-row" onClick={() => setDetail(v)}>
+                        <Button mode="secondary" key={v.id} className="jev-history-row" onClick={() => setDetail(v)}>
                             <span className={`jev-history-dot ${v.is_attack ? 'jev-attack' : 'jev-benign'}`} />
                             <span className="jev-history-class">{v.attack_class}</span>
                             <span className="jev-history-range">пакеты {v.first_packet_id}..{v.last_packet_id}</span>
                             <span className="jev-history-time">{formatVerdictTime(v.created_at_unix)}</span>
-                        </button>
+                        </Button>
                     ))}
                 </div>
             )}
@@ -158,7 +159,7 @@ function VerdictDetailModal({ verdict, onClose }: { verdict: AiVerdict; onClose:
                     <span className="jev-modal-title">
                         Стрим #{verdict.stream_id} · вердикт #{verdict.id} · {formatVerdictTime(verdict.created_at_unix)}
                     </span>
-                    <button className="jev-modal-close" onClick={onClose}>✕</button>
+                    <Button mode="tertiary" className="jev-modal-close" onClick={onClose}>✕</Button>
                 </div>
 
                 <div className="jev-modal-grid">

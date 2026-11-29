@@ -1,3 +1,6 @@
+import { Button } from '../../components/Kuif/Button';
+import { Select } from '@kaspersky/hexa-ui/select';
+import { TextInput } from '../../components/Kuif/Inputs';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { errorMessage } from '../../lib/api';
 import { createMcpToken, fetchMcpTokens, fetchSocStatus, revokeMcpToken, type McpToken } from '../../lib/socTriage';
@@ -96,18 +99,18 @@ export function McpColumn() {
     return (
         <AiColumn
             title="MCP"
-            action={!formOpen && <button type="button" className="ai-btn ai-btn--pill" onClick={openForm}>+ Токен</button>}
+            action={!formOpen && <Button mode="secondary" type="button" className="ai-btn ai-btn--pill" onClick={openForm}>+ Токен</Button>}
         >
             {formOpen && (
                 <form className="ai-panel" onSubmit={submit}>
                     <div className="ai-field">
                         <label className="ai-field-label" htmlFor="mcp-token-name">Название</label>
                         <div className="ai-field-control">
-                            <input
+                            <TextInput
                                 id="mcp-token-name"
                                 className="ai-input"
                                 value={name}
-                                onChange={e => setName(e.target.value)}
+                                onChange={e => setName(e)}
                                 autoFocus
                             />
                         </div>
@@ -115,33 +118,33 @@ export function McpColumn() {
                     <div className="ai-field">
                         <label className="ai-field-label" htmlFor="mcp-token-capability">Права</label>
                         <div className="ai-field-control">
-                            <select
+                            <Select
                                 id="mcp-token-capability"
                                 className="ai-select"
                                 value={capability}
-                                onChange={e => setCapability(e.target.value)}
+                                onChange={e => setCapability(e)}
                             >
-                                <option value="read_only">read_only</option>
-                                <option value="full_control" disabled={!fullControlAllowed}>full_control</option>
-                            </select>
+                                <Select.Option value="read_only">read_only</Select.Option>
+                                <Select.Option value="full_control" disabled={!fullControlAllowed}>full_control</Select.Option>
+                            </Select>
                         </div>
                     </div>
                     <div className="ai-field">
                         <label className="ai-field-label" htmlFor="mcp-token-expiry">Срок, дней</label>
                         <div className="ai-field-control">
-                            <input
+                            <TextInput
                                 id="mcp-token-expiry"
                                 className="ai-input"
                                 inputMode="numeric"
                                 placeholder="бессрочно"
                                 value={expiryDays}
-                                onChange={e => setExpiryDays(e.target.value)}
+                                onChange={e => setExpiryDays(e)}
                             />
                         </div>
                     </div>
                     <div className="ai-form-actions">
-                        <button type="submit" className="ai-btn ai-btn--primary" disabled={busy}>Создать</button>
-                        <button type="button" className="ai-btn" onClick={closeForm}>Отмена</button>
+                        <Button mode="primary" type="submit" className="ai-btn ai-btn--primary" disabled={busy}>Создать</Button>
+                        <Button mode="secondary" type="button" className="ai-btn" onClick={closeForm}>Отмена</Button>
                     </div>
                     {!fullControlAllowed && <p className="ai-note">full_control выключен в деплое</p>}
                 </form>
@@ -168,9 +171,9 @@ export function McpColumn() {
                             ) : (
                                 <>
                                     <span className="ai-token-meta">{tokenExpiry(t)}</span>
-                                    <button type="button" className="ai-btn ai-btn--ghost" onClick={() => revoke(t.id)} disabled={busy}>
+                                    <Button mode="secondary" type="button" className="ai-btn ai-btn--ghost" onClick={() => revoke(t.id)} disabled={busy}>
                                         Отозвать
-                                    </button>
+                                    </Button>
                                 </>
                             )}
                         </li>

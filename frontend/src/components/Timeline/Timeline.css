@@ -72,12 +72,6 @@
 .timeline-bar--unknown { background: var(--re-text-dim); }
 .timeline-bar--flag { background: var(--re-warning); box-shadow: 0 0 4px var(--re-warning); }
 
-.timeline-bar--selected {
-    opacity: 1;
-    height: 10px;
-    box-shadow: 0 0 6px rgba(100, 108, 255, 0.5);
-}
-
 .timeline-empty {
     display: flex;
     align-items: center;

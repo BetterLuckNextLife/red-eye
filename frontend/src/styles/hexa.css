@@ -372,7 +372,7 @@ main.content { min-width: 0; min-height: 0; overflow: hidden; }
 .traffic-toolbar { padding: 6px 12px; background: var(--re-bg-card); }
 .traffic-toolbar h2 { margin: 0; font-size: 16px; }
 .traffic-filter-groups { padding: 6px 12px; border-block: 1px solid var(--re-border-light); }
-.traffic-filter-group { max-width: 100%; }
+.traffic-filter-group, .service-filter, .tag-filter { min-width: 0; max-width: 100%; }
 .traffic-filter-group > .load-notice { padding: 0; }
 .traffic-toolbar .packets-live-strip { margin-inline-start: auto; }
 .filter-buttons-row, .service-filter, .tag-filter, .filter-indicator-chips, .toolbar-left, .toolbar-right,
@@ -382,8 +382,8 @@ main.content { min-width: 0; min-height: 0; overflow: hidden; }
 .packet-toolbar { padding: 10px 12px; border-bottom: 1px solid var(--re-border-light); }
 .filter-section-heading { margin: 0; font-size: 14px; }
 .filter-hint { margin: 0; }
-.service-card.hexa-ui-button { min-width: 0; max-width: 100%; height: auto; min-height: 28px; }
-.service-card.hexa-ui-button > span { display: block; overflow-wrap: anywhere; white-space: normal; }
+.service-card.hexa-ui-button { min-width: 0; max-width: min(100%, 22ch); min-height: 28px; }
+.service-card.hexa-ui-button > span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .filter-or-mode .service-card[aria-pressed="true"] { outline: 1px solid var(--re-warning); }
 .filter-indicator { margin: 4px 12px; }
 .filter-mode-badge, .filter-indicator-chip { align-self: flex-start; padding: 2px 8px; border-radius: 4px; background: var(--re-accent-soft); color: var(--re-accent-hover); font-size: 12px; }

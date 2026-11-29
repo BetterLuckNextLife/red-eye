@@ -37,7 +37,7 @@ export default defineConfig({
       enforce: 'pre',
       transform(code, id) {
         if (!id.includes('@kaspersky/hexa-ui/src/dropdown/styles/Dropdown.module.scss.js')) return;
-        // Upstream includes an unused rc-menu CDN faces. UIF renders
+        // Upstream includes unused rc-menu CDN faces. UIF renders
         // SVG icons; remove those legacy faces so all assets stay self-hosted.
         return code.replace(/@font-face \{\\n\s*font-family: \\"(?:FontAwesome|anticon)\\";[\s\S]*?\}/g, '');
       },
